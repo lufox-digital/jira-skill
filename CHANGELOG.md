@@ -10,6 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.1] - 2026-12-06
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The Python scripts and tests now pass the `ty` type checker; `pyproject.toml` configures it (`[tool.ty]`) and a pre-commit hook runs `uvx ty check`. Type annotations of `guard_wiki_markup` and `validate_output_path` now state the inputs their callers already pass (`None`, `Path`).
+
+### Removed
+
+- The `CLAUDE.md` files (symlinks to `AGENTS.md`) are no longer in the repository or the release archive. `AGENTS.md` is the only agent instruction file.
+
+### Fixed
+
+- The render check no longer refuses a comment that names the old key of a resolved issue moved to another project. Jira draws that key struck through inside a link to the new key (`data-issue-key="NEW-2"><del>OLD-1</del>`), which is status styling like any resolved issue; a struck span around or next to the link is still reported.
+
 ## [5.3.0] - 2026-12-04
 
 ### Added
@@ -1052,7 +1067,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.3.1...HEAD
+[5.3.1]: https://github.com/netresearch/jira-skill/compare/v5.3.0...v5.3.1
 [5.3.0]: https://github.com/netresearch/jira-skill/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/netresearch/jira-skill/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/netresearch/jira-skill/compare/v5.0.0...v5.1.0
