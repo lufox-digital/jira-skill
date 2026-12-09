@@ -26,6 +26,7 @@ import re
 
 import click
 from lib.client import LazyJiraClient
+from lib.input import read_dash_argument
 from lib.markup_cli import MarkupGates, guard_wiki_markup, markup_options
 from lib.output import comment_to_text, error, format_output, success, warning
 from lib.ticket_state import print_ticket_state, with_ticket_state
@@ -190,7 +191,7 @@ def _print_dry_run(ctx, issue_key: str, worklog_data: dict) -> None:
 @cli.command()
 @click.argument("issue_key")
 @click.argument("time_spent")
-@click.option("--comment", "-c", help="Worklog comment")
+@click.option("--comment", "-c", help="Worklog comment ('-' reads from stdin)")
 @click.option(
     "--started", help="Start time (ISO format: YYYY-MM-DD, YYYY-MM-DDTHH:MM, or YYYY-MM-DDTHH:MM:SS; default: now)"
 )
@@ -228,6 +229,10 @@ def add(
     """
     ctx.obj["client"].with_context(issue_key=issue_key)
     client = ctx.obj["client"]
+
+    comment = read_dash_argument(
+        comment, usage=f"Usage: cat note.txt | jira-worklog add {issue_key} <TIME> --comment -"
+    )
 
     # A worklog comment renders wiki markup — same gates as jira-comment add.
     # Under --dry-run only the render call is dropped, so the preview shows the

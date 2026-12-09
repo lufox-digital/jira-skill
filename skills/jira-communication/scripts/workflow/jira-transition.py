@@ -25,6 +25,7 @@ if _lib_path.exists():
 
 import click
 from lib.client import LazyJiraClient
+from lib.input import read_dash_argument
 from lib.markup_cli import MarkupGates, guard_wiki_markup, markup_options
 from lib.output import error, format_output, format_table, success, warning
 from lib.ticket_state import print_ticket_state, with_ticket_state
@@ -390,7 +391,7 @@ def list_transitions(ctx, issue_key: str):
 @cli.command("do")
 @click.argument("issue_key")
 @click.argument("status_name", metavar="TRANSITION")
-@click.option("--comment", "-c", help="Comment to add during transition")
+@click.option("--comment", "-c", help="Comment to add during transition ('-' reads from stdin)")
 @click.option("--resolution", "-r", help="Resolution name (for closing transitions)")
 @click.option(
     "--fields-json",
@@ -452,6 +453,10 @@ def do_transition(
             sys.exit(1)
     ctx.obj["client"].with_context(issue_key=issue_key)
     client = ctx.obj["client"]
+
+    comment = read_dash_argument(
+        comment, usage=f"Usage: cat body.txt | jira-transition do {issue_key} <TRANSITION> --comment -"
+    )
 
     # A transition comment is a real issue comment — same gates as jira-comment add.
     # Runs under --dry-run too, so the preview prints the text that would actually
@@ -616,7 +621,7 @@ def _is_backward(transition: dict, visited: set[str]) -> bool:
 @click.argument("issue_key")
 @click.argument("target_status")
 @click.option("--resolution", "-r", help="Resolution applied on the final transition")
-@click.option("--comment", "-c", help="Comment added on the final transition")
+@click.option("--comment", "-c", help="Comment added on the final transition ('-' reads from stdin)")
 @click.option(
     "--max-steps", type=click.IntRange(min=1), default=10, show_default=True, help="Safety cap on transitions walked"
 )
@@ -656,6 +661,9 @@ def path_transition(
     ctx.obj["client"].with_context(issue_key=issue_key)
     client = ctx.obj["client"]
     quiet, as_json = ctx.obj["quiet"], ctx.obj["json"]
+    comment = read_dash_argument(
+        comment, usage=f"Usage: cat body.txt | jira-transition path {issue_key} <STATUS> --comment -"
+    )
 
     try:
         issue = client.issue(issue_key, fields="status")
