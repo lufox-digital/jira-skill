@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.2] - 2026-12-09
+
+### Fixed
+
+- `jira-transition.py do|path --comment -` and `jira-worklog.py add --comment -` read the comment from stdin, as `jira-comment.py add -` does. Before, they posted a comment holding a single `-` and reported success.
+
 ## [5.3.1] - 2026-12-06
 
 ### Changed
@@ -1067,7 +1073,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.3.1...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.3.2...HEAD
+[5.3.2]: https://github.com/netresearch/jira-skill/compare/v5.3.1...v5.3.2
 [5.3.1]: https://github.com/netresearch/jira-skill/compare/v5.3.0...v5.3.1
 [5.3.0]: https://github.com/netresearch/jira-skill/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/netresearch/jira-skill/compare/v5.1.0...v5.2.0
