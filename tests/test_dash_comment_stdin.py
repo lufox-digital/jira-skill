@@ -10,11 +10,14 @@ held a single hyphen and the command reported success.
 """
 
 import contextlib
+import sys
+from io import BytesIO
 from unittest import mock
 
 import click.testing
 import pytest
 from conftest import load_script, make_mock_client
+from lib import input as lib_input
 
 BODY = "Ready for QA: serverInfo reports 9.12.3"
 
@@ -78,3 +81,35 @@ def test_empty_stdin_is_refused_before_any_write(case, script, folder, argv, att
     assert result.exit_code == 1, result.output
     assert "No input received from stdin" in result.output
     assert getattr(client, attr).call_count == 0
+
+
+class _Stdin:
+    def __init__(self, data: bytes, tty: bool = False):
+        self.buffer = BytesIO(data)
+        self._tty = tty
+
+    def isatty(self):
+        return self._tty
+
+
+@pytest.mark.parametrize(
+    ("stdin", "kwargs", "message"),
+    [
+        (_Stdin(b"body", tty=True), {}, "stdin is a terminal"),
+        (_Stdin(b"\xff\xfe not utf-8"), {}, "invalid text encoding"),
+        (_Stdin(b"x" * 11), {"max_size": 10}, "exceeds maximum size"),
+    ],
+    ids=["terminal", "not-utf8", "oversized"],
+)
+def test_dash_argument_refuses_unusable_stdin(stdin, kwargs, message, capsys):
+    with mock.patch.object(sys, "stdin", stdin), pytest.raises(SystemExit) as exc:
+        lib_input.read_dash_argument("-", usage="usage", **kwargs)
+
+    assert exc.value.code == 1
+    captured = capsys.readouterr()
+    assert message in captured.out + captured.err
+
+
+def test_dash_argument_passes_other_values_through():
+    assert lib_input.read_dash_argument("plain text", usage="usage") == "plain text"
+    assert lib_input.read_dash_argument(None, usage="usage") is None

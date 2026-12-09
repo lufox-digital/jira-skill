@@ -83,6 +83,9 @@ def read_stdin_utf8(max_chars: int | None = None) -> str:
         wrapper.detach()
 
 
+# === INLINE_END: input ===
+
+
 def read_dash_argument(value: str | None, *, usage: str, max_size: int = 256 * 1024) -> str | None:
     """Return ``value``, or the piped stdin text when ``value`` is ``-``.
 
@@ -115,6 +118,3 @@ def read_dash_argument(value: str | None, *, usage: str, max_size: int = 256 * 1
         error("No input received from stdin (empty or whitespace-only)", suggestion=usage)
         sys.exit(1)
     return text
-
-
-# === INLINE_END: input ===
