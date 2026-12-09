@@ -494,7 +494,7 @@ def project(
 
     if bootstrap_issues:
         issue_key = _create_bootstrap_issues(client, key, ctx.obj)
-        if issue_key and account:
+        if issue_key and account and tempo_outcome is not None:
             field_state = _set_bootstrap_account(client, issue_key, account, account_field, ctx.obj)
             account_failed |= field_state == "failed"
             tempo_outcome["bootstrapIssue"] = issue_key
@@ -510,7 +510,7 @@ def project(
 
     if settings_failed:
         error(f"Project {key} was created, but its category/default assignee could not be set. Set them by hand.")
-    if account_failed:
+    if account_failed and account:
         error(f"Project {key} was created, but the Tempo account {account['key']} could not be fully applied.")
     if settings_failed or account_failed:
         sys.exit(1)
