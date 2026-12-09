@@ -83,4 +83,38 @@ def read_stdin_utf8(max_chars: int | None = None) -> str:
         wrapper.detach()
 
 
+def read_dash_argument(value: str | None, *, usage: str, max_size: int = 256 * 1024) -> str | None:
+    """Return ``value``, or the piped stdin text when ``value`` is ``-``.
+
+    For text options such as ``--comment``. Without this, ``--comment -``
+    posted a comment holding a single hyphen and reported success.
+    Exits with an error when stdin is a terminal, not UTF-8, larger than
+    ``max_size`` characters, or empty.
+    """
+    if value != "-":
+        return value
+
+    from lib.output import error
+
+    if sys.stdin.isatty():
+        error("'-' requires piped input but stdin is a terminal", suggestion=usage)
+        sys.exit(1)
+    try:
+        text = read_stdin_utf8(max_size + 1)
+    except UnicodeDecodeError:
+        error(
+            "stdin contains invalid text encoding (expected UTF-8)",
+            suggestion="Ensure the piped file is valid UTF-8 text, not binary data.",
+        )
+        sys.exit(1)
+    if len(text) > max_size:
+        error(f"stdin input exceeds maximum size ({max_size // 1024}KB)", suggestion=usage)
+        sys.exit(1)
+    text = text.rstrip("\n")
+    if not text.strip():
+        error("No input received from stdin (empty or whitespace-only)", suggestion=usage)
+        sys.exit(1)
+    return text
+
+
 # === INLINE_END: input ===
