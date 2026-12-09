@@ -7,7 +7,7 @@ license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
 compatibility: "Requires python 3.11+, uv. Jira Server/DC or Cloud instance with API access."
 metadata:
   author: Lufox Digital GmbH
-  version: "5.3.1"
+  version: "5.3.2"
   repository: https://github.com/lufox-digital/jira-skill
 allowed-tools: Bash(uv run ${CLAUDE_SKILL_DIR}/scripts/*) Bash(${CLAUDE_SKILL_DIR}/scripts/*) Read Write
 ---

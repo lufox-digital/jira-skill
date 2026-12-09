@@ -1,1 +1,0 @@
-- `jira-transition.py do|path --comment -` and `jira-worklog.py add --comment -` read the comment from stdin, as `jira-comment.py add -` does. Before, they posted a comment holding a single `-` and reported success.
