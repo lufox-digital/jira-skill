@@ -503,7 +503,7 @@ def project(
     if not account and _is_verbose(ctx.obj):
         _warn_no_tempo_account(key)
 
-    if ctx.obj["json"]:
+    if ctx.obj["json"] and not ctx.obj["quiet"]:
         payload = dict(result) if isinstance(result, dict) else {"key": key, "result": result}
         payload["tempoAccount"] = tempo_outcome
         format_output(payload, as_json=True)

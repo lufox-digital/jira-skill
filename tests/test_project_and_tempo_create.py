@@ -245,6 +245,30 @@ class TestProjectCreate:
         assert mock_client.create_issue.call_count == 1
         assert result.output.strip() == "NEWP"
 
+    def test_project_create_quiet_wins_over_json(self):
+        """`--quiet --json` prints only the key, as before the deferred JSON block."""
+        mock_client = _make_mock_client()
+        mock_client.project.return_value = {"id": 10101}
+        mock_client.create_project_from_shared_template.return_value = {"key": "NEWP", "id": 20202}
+        runner = click.testing.CliRunner()
+        with mock.patch("lib.client.get_jira_client", return_value=mock_client):
+            result = runner.invoke(
+                _create_mod.cli,
+                [
+                    "--quiet",
+                    "--json",
+                    "project",
+                    "NEWP",
+                    "Example Customer GmbH",
+                    "--from-project",
+                    "TMPL",
+                    "--lead",
+                    "jane.doe",
+                ],
+            )
+        assert result.exit_code == 0, result.output
+        assert result.output.strip() == "NEWP"
+
 
 _ROLES = {
     "Developers": "https://jira.example.com/rest/api/2/project/X/role/10001",
