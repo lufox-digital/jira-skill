@@ -5,7 +5,31 @@
 
 ## When to load
 
-Load this reference whenever the user wants to create a sub-task (`--parent`), set a custom reporter, attach components, or pass custom-field values on create via `--fields-json`.
+Load this reference whenever the user wants to create a sub-task (`--parent`), set a custom reporter, attach components, or pass custom-field values on create via `--fields-json`, or when the duplicate list printed before a create needs explaining.
+
+## Duplicate check before create
+
+Before `jira-create.py issue` creates anything, and also under `--dry-run`, it searches every project for issues that may already describe the same thing:
+
+```text
+created >= -14d AND statusCategory != Done AND (text ~ "google" OR text ~ "academy" OR …) ORDER BY created DESC
+```
+
+The terms are the summary's words of four or more characters, lowercased, without English and German stop words and without pure numbers, at most ten. A token such as `redirect_uri_mismatch` stays whole; `academy.lufox.de` becomes `academy` and `lufox`. The search fetches the newest 200 matches and shows, on stderr, the five whose summaries share the most terms, newest first on a tie. A match that shares only one term is not shown, unless the summary has only one term. When more than 200 issues match, a last line names how many older ones were not ranked. (For one real summary on 2026-12-09, 108 issues matched; the one sharing the most words after the top hit was the 59th newest.)
+
+```text
+Possible duplicates (created in the last 14 days, not done):
+  OTHER-12 [Open] Academy: Google login fails with redirect_uri_mismatch after lufox.de move (created 2026-12-09 20:28)
+```
+
+No hit prints nothing. The check only warns: the issue is created either way. To read the list before anything exists, run the same command with `--dry-run` first; if a hit is the same problem, comment there instead of creating.
+
+- `--no-duplicate-check` skips the search.
+- A failed search prints `⚠ Duplicate check did not run, nobody searched for an existing issue: …` and the create goes ahead.
+- `--json` adds `possible_duplicates` (a list of `key`, `status`, `summary`, `created`; `[]` when the search found nothing). When the search failed it is `null` and `duplicate_check_error` names the exception type. With `--no-duplicate-check` both fields are absent.
+- `--quiet` skips the search, because it prints nothing but the key.
+
+The word OR is broad. On 2026-12-09 all five newest matches for one summary shared a single word, mostly `lufox` from the domain move, so such matches are dropped. Two shared common words (`academy`, `lufox`) can still list an unrelated issue: judge each hit by its summary.
 
 ## Sub-tasks via `--parent`
 
