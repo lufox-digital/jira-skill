@@ -14,7 +14,7 @@ allowed-tools: Bash(uv run ${CLAUDE_SKILL_DIR}/scripts/*) Bash(${CLAUDE_SKILL_DI
 
 # Jira Communication
 
-CLI scripts via `uv run`, all supporting `--help`, `--json`, `--quiet`, `--debug`.
+CLI scripts via `uv run`, all supporting `--help`, `--json`, `--quiet`, `--debug`. In a script with subcommands, `--json` and `--quiet` are group options and go before the subcommand: `jira-issue.py --json get KEY`; `jira-issue.py get KEY --json` fails with `No such option '--json'`.
 
 ## Auto-Trigger
 

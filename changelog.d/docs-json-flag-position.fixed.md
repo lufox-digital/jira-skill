@@ -1,0 +1,1 @@
+- `SKILL.md` states that `--json` and `--quiet` go before the subcommand (`jira-issue.py --json get KEY`); after it, click rejects them with `No such option`.
