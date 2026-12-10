@@ -61,7 +61,7 @@ STATE_DIR = _default_state_dir()
 SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
 # Jira issue key pattern: PROJECT-123
-# Common project prefixes for Netresearch
+# Common project prefixes for Lufox
 ISSUE_KEY_PATTERN = r"\b([A-Z][A-Z0-9_]+-\d+)\b"
 
 # PREFIX-123 shapes that look like issue keys but never are: security
@@ -90,6 +90,10 @@ JIRA_URL_PATTERNS = [
 JIRA_HOST_PATTERN = r"(https?://(?:jira\.[^\s/]+|[^\s/]+\.atlassian\.net))"
 
 PROFILES_FILE = Path.home() / ".jira" / "profiles.json"
+
+# Jira sites that moved to another host name; same table as
+# skills/jira-communication/scripts/lib/config.py (this hook imports no lib).
+MOVED_JIRA_HOSTS = {"jira.netresearch.de": "jira.lufox.de"}
 
 
 def _normalize_netloc(url: str) -> str:
@@ -174,13 +178,20 @@ def resolve_profile_suggestion(issue_keys: list[str], hosts: list[str]) -> str |
     if not isinstance(profiles, dict) or not profiles:
         return None
 
-    # Try host matching first (normalize default ports for reliable comparison)
-    for host_url in hosts:
-        input_host = _normalize_netloc(host_url)
-        for name, prof in profiles.items():
-            prof_host = _normalize_netloc(prof.get("url", ""))
-            if prof_host and prof_host == input_host:
-                return name
+    # Try host matching first (normalize default ports for reliable comparison;
+    # a moved host counts as its new one on both sides)
+    def _site(url: str) -> str:
+        host = _normalize_netloc(url)
+        return MOVED_JIRA_HOSTS.get(host, host)
+
+    # An exact host match wins over a match through a moved host.
+    for site in (_normalize_netloc, _site):
+        for host_url in hosts:
+            input_host = site(host_url)
+            for name, prof in profiles.items():
+                prof_host = site(prof.get("url", ""))
+                if prof_host and prof_host == input_host:
+                    return name
 
     # Try project key matching
     for key in issue_keys:
@@ -349,7 +360,7 @@ Detected Jira issue reference(s): {keys_str}
 Invoke the jira-communication skill with the Skill tool before acting. The
 commands below are its execution layer, not a substitute for it: the skill
 carries the conventions the scripts do not — which fields a project expects,
-wiki markup, the QA checklist. Netresearch-specific conventions (custom field
+wiki markup, the QA checklist. Lufox-specific conventions (custom field
 IDs, per-project workflow states) live in the separate netresearch-jira skill;
 invoke that one too when the key belongs to an NR project.
 
