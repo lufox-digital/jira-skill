@@ -456,7 +456,7 @@ def list_comments(ctx, issue_key: str, limit: int, truncate: int | None):
 
       jira-comment list PROJ-123
 
-      jira-comment list PROJ-123 --limit 5 --json
+      jira-comment --json list PROJ-123 --limit 5
     """
     ctx.obj["client"].with_context(issue_key=issue_key)
     client = ctx.obj["client"]

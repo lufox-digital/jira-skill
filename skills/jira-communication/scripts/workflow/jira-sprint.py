@@ -64,7 +64,7 @@ def list_sprints(ctx, board_id: int, state: str | None):
 
       jira-sprint list 42 --state active
 
-      jira-sprint list 42 --state future --json
+      jira-sprint --json list 42 --state future
     """
     client = ctx.obj["client"]
 

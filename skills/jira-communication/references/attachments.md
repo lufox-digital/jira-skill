@@ -26,7 +26,7 @@ done
 
 ## Download
 
-`jira-attachment.py download` takes two positional arguments: the attachment URL and the output file path. Find the URL via `jira-issue.py get --json` (the `fields.attachment[].content` field carries the download URL).
+`jira-attachment.py download` takes two positional arguments: the attachment URL and the output file path. Find the URL via `jira-issue.py --json get` (the `fields.attachment[].content` field carries the download URL).
 
 ```bash
 # Positional: full URL (or /rest/api/2/attachment/content/<id>) + output file

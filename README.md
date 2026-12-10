@@ -183,7 +183,7 @@ uv run scripts/core/jira-search.py query "project = PROJ AND type = Bug AND stat
 uv run scripts/core/jira-search.py query "assignee = currentUser()"
 
 # Output as JSON for processing
-uv run scripts/core/jira-search.py query "project = PROJ" --json --max-results 100
+uv run scripts/core/jira-search.py --json query "project = PROJ" --max-results 100
 ```
 
 ### Issue Management

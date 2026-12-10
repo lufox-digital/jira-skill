@@ -307,7 +307,7 @@ def meta(ctx, project: str | None, issue_type: str | None, edit_key: str | None)
 
       jira-fields.py meta PROJ Task
 
-      jira-fields.py meta PROJ 10002 --json
+      jira-fields.py --json meta PROJ 10002
 
       jira-fields.py meta --edit PROJ-123
     """

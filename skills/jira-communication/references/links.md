@@ -41,7 +41,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create PROJ-123 PROJ-456
 # List — shows inward and outward links together
 uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py list PROJ-123
 
-# Delete by link ID (from `list --json`)
+# Delete by link ID (from `jira-link.py --json list <ISSUE-KEY>`)
 uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py delete PROJ-123 --id 10042
 ```
 
@@ -146,7 +146,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-delete \
     --ids-file ids.txt
 ```
 
-Get the IDs from `jira-link list <ISSUE-KEY> --json` first.
+Get the IDs from `jira-link --json list <ISSUE-KEY>` first.
 
 ### `invert` — fix a backwards link in one shot
 

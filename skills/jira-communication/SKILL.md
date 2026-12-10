@@ -14,7 +14,7 @@ allowed-tools: Bash(uv run ${CLAUDE_SKILL_DIR}/scripts/*) Bash(${CLAUDE_SKILL_DI
 
 # Jira Communication
 
-CLI scripts via `uv run`, all supporting `--help`, `--json`, `--quiet`, `--debug`.
+CLI scripts via `uv run`. Every script with subcommands takes `--help`, `--json`, `--quiet`, `--debug`, `--profile` and `--env-file` as group options, and they go before the subcommand: `jira-issue.py --json get KEY`. After it (`jira-issue.py get KEY --json`), click exits 2 with `No such option` ([troubleshooting](references/troubleshooting.md)). `jira-setup.py`, `jira-validate.py`, `jira-qa-gather.py` and `jira-worklog-query.py` have no subcommands; read their `--help`.
 
 ## Auto-Trigger
 
@@ -57,7 +57,7 @@ After a successful write, these commands print the ticket's state to stderr: `ji
 
 **Read the `(!)` lines and act on them before reporting the work done.** They appear when the ticket is Open or Backlog while you write to it, unassigned while In Progress, assigned to someone else while you write to it, already done while you write to it, done without a resolution, carries a resolution while not done, or has more time logged than estimated. An unassigned ticket in a review status such as QA gets no hint: it waits for the team pool by design. The bootstrap issue (type "Issue Number One") gets no claim hint and no "assigned to someone else" hint (all others still apply), configurable: see `references/intent-verbs.md`. After a transition or a create only the resolution and time checks run, because the status and assignee are what the command just set.
 
-With `--json` the same facts arrive as a `ticket_state` field in the output object, beside the keys it already had: `key`, `status`, `status_category`, `issuetype`, `resolution`, `assignee`, `assignee_is_you`, `time_spent_seconds`, `original_estimate_seconds`, `remaining_estimate_seconds`, `labels` and `hints`, the last being the `(!)` lines as strings. **Read `ticket_state.hints` as you would the `(!)` lines.** `jira-attachment.py add --json` prints a list, so its state goes to stderr as text instead. `--quiet` prints no state.
+With `--json` the same facts arrive as a `ticket_state` field in the output object, beside the keys it already had: `key`, `status`, `status_category`, `issuetype`, `resolution`, `assignee`, `assignee_is_you`, `time_spent_seconds`, `original_estimate_seconds`, `remaining_estimate_seconds`, `labels` and `hints`, the last being the `(!)` lines as strings. **Read `ticket_state.hints` as you would the `(!)` lines.** `jira-attachment.py --json add` prints a list, so its state goes to stderr as text instead. `--quiet` prints no state.
 
 The state costs one extra read per write (`jira-comment.py add` reads once more before posting, for its claim warning) and never fails the command: a lookup error prints one line, or becomes `"ticket_state": {"key": …, "error": "<type>"}` in JSON. `JIRA_TICKET_STATE=0` turns it off everywhere, together with the warning `jira-comment.py add` prints before posting; the `work` claim notice stays. `logged` is Jira's own time tracking: time booked elsewhere shows only once it is synced into a Jira worklog.
 
