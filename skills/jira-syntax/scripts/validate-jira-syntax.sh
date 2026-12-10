@@ -128,12 +128,26 @@ validate_file() {
     # ({{a\{b\}c}}). {code} and {noformat} content is verbatim and skipped;
     # its lines are blanked rather than dropped, so line numbers stay right.
     # A monospace word such as {{code}} is no macro tag and is removed first.
-    local edge_re='\{\{\\\{|\{\{.*\\\}\}\}'
+    local edge_re='\{\{\\\{|\{\{([^{}\\]|\\.)*\\\}\}\}'
     local edge_content
     edge_content=$(awk '
-        { probe = $0; gsub(/\{\{[^{}]*\}\}/, "", probe); n = gsub(/\{(code|noformat)(:[^}]*)?\}/, "", probe) }
-        inv || n > 0 { if (n % 2 == 1) inv = !inv; print ""; next }
-        { print }
+        {
+            was = verbatim
+            probe = $0
+            gsub(/\{\{[^{}]*\}\}/, "", probe)
+            hit = 0
+            while (match(probe, /\{(code|noformat)(:[^}]*)?\}/)) {
+                tag = substr(probe, RSTART + 1, RLENGTH - 2)
+                sub(/:.*/, "", tag)
+                # Only the tag that opened a verbatim block closes it.
+                if (verbatim == "") verbatim = tag
+                else if (tag == verbatim) verbatim = ""
+                hit = 1
+                probe = substr(probe, RSTART + RLENGTH)
+            }
+            if (was != "" || hit) print ""
+            else print
+        }
     ' <<< "$content")
     if grep -qE "$edge_re" <<< "$edge_content"; then
         error "Found an escaped { directly after {{, or an escaped } directly before }} — Jira renders that brace outside the monospace span. Put the text into a {code} or {noformat} block instead, without the {{ }} and without the backslashes."

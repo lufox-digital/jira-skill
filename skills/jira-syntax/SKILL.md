@@ -73,6 +73,7 @@ posting command.
 | `` `code` `` | `{{code}}` |
 | `[text](url)` | `[text\|url]` |
 | `- bullet` | `* bullet` |
+| `{{a\}}}` or `{{\{a}}` (an escaped brace right at `}}` or `{{`) | a `{code}` or `{noformat}` block without the `{{ }}` and the backslashes — Jira renders that brace outside the monospace span |
 | `** child` after a blank line, heading or paragraph | a `* parent` line, or a line continuing it, directly above `** child` — otherwise Jira renders an empty bullet |
 | `h2.Title` | `h2. Title` |
 | `MR !42` (bare GitLab ref) | `[MR 42\|url]` or full `group/project!42` — a bare `!…!` is image markup |

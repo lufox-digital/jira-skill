@@ -65,6 +65,11 @@ def _reported_lines(text: str, tmp_path: Path) -> list[str]:
         # rendered: <tt>code</tt>, a monospace word and no code macro
         ("Set {{code}} to 42.\nSee {{a\\}}} here.\n", ["2"]),
         ("Set {{noformat}} here.\nSee {{a\\}}} here.\n", ["2"]),
+        # a nested other tag does not close the verbatim block
+        ("{code}\n{noformat}\n{{a\\}}}\n{noformat}\n{code}\nSee {{a\\}}}\n", ["6"]),
+        # the match does not cross the closing }} of a finished span
+        ("See {{a}} and \\}}} later.\n", []),
+        ("See {{x}} and {{y\\}}}\n", ["1"]),
         # prose about the rule, no monospace span on the line
         ("Close with \\}}} in the markup.\n", []),
     ],
