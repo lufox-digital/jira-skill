@@ -10,6 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-10
+
+### Added
+
+- `jira-create.py project --tempo-account ID|KEY` links the Tempo account as the new project's default account and, with `--bootstrap-issues`, sets it on the bootstrap issue. The account field is discovered by its Tempo field type. An unknown or not OPEN account aborts before the project is created, `--json` reports the outcome in a `tempoAccount` object, `--dry-run` shows the link and the field, and without the option the command warns that no Tempo account is linked ([#355](https://github.com/netresearch/jira-skill/issues/355))
+- `tempo-account.py` reads Tempo customers and accounts: `account get KEY|ID` (key case-insensitive, an all-digit value is an id) shows id, status, lead, customer, category and linked projects (default marked), `account list [--customer KEY] [--project KEY] [--include-archived]` and `customer list [--search TEXT]`. All honour the global `--json` and `--quiet`; `--quiet account get` prints the numeric id that `account link` expects. Replaces raw `GET /rest/tempo-accounts/1/...` calls ([#354](https://github.com/netresearch/jira-skill/issues/354))
+
+### Changed
+
+- `jira-create.py project --copy-roles` prints every source role member in the real run, marked `+ added`, `= already present` or `x failed`, and the dry run lists one member per line, so dry run and result can be compared line by line. Before, the real run silently skipped members already present ([#355](https://github.com/netresearch/jira-skill/issues/355))
+
+### Fixed
+
+- `SKILL.md` states that the global options (`--json`, `--quiet`, `--debug`, `--profile`, `--env-file`) go before the subcommand (`jira-issue.py --json get KEY`); after it, click rejects them with `No such option`. Ten examples in `SKILL.md`, the references, the README and the scripts' `--help` texts that put `--json` after the subcommand are corrected.
+- The `(!) ticket is "Open" while you work on it: claim it` and `(!) ticket is assigned to X, not to you` hints and the "not claimed" warning before `jira-comment.py add` no longer fire on the bootstrap issue `jira-create.py project --bootstrap-issues` creates (type "Issue Number One"). Exempt issue types are configurable via the profile field `claim_exempt_issue_types` or `JIRA_CLAIM_EXEMPT_ISSUE_TYPES` ([#356](https://github.com/netresearch/jira-skill/issues/356))
+
 ## [5.3.2] - 2026-12-09
 
 ### Fixed
@@ -1073,7 +1089,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.3.2...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.0...HEAD
+[5.4.0]: https://github.com/netresearch/jira-skill/compare/v5.3.2...v5.4.0
 [5.3.2]: https://github.com/netresearch/jira-skill/compare/v5.3.1...v5.3.2
 [5.3.1]: https://github.com/netresearch/jira-skill/compare/v5.3.0...v5.3.1
 [5.3.0]: https://github.com/netresearch/jira-skill/compare/v5.2.0...v5.3.0
