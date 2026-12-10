@@ -38,7 +38,7 @@ When an issue references multiple repos in the same group (e.g. `jira/jira` for 
 Broken — the block falls apart on the raw `{`, and `backup-` renders bold:
 
 ```
-{{compose.example.{yml,override.pga.yml}}}
+{{path/{a,b}.txt}}
 {{jira-*backup-*}}
 ```
 
@@ -56,8 +56,16 @@ An escaped brace must not touch the span's own delimiter. Jira closes the span a
 {{\{a\}}}                                       -> "a" plus a stray "{}"
 ```
 
-Put such text into a `{code}` or `{noformat}` block. A space between the brace and the delimiter does not help: it ends monospace altogether.
+Put such text into a `{noformat}` or `{code}` block, without the `{{ }}` and without the backslashes; both render the braces as written:
 
-Splitting into separate `{{...}}` references also works when escaping would hurt readability.
+```
+{noformat}
+compose.example.{yml,override.pga.yml}
+{noformat}
+```
+
+A space between the brace and the delimiter does not help: a `{{...}}` span that ends in a space is no monospace at all.
+
+Splitting into separate `{{...}}` references also works when escaping would hurt readability, as long as no escaped brace ends up directly after `{{` or directly before `}}`.
 
 The `validate-jira-syntax.sh` script catches both the raw brace and the escaped brace next to a delimiter.

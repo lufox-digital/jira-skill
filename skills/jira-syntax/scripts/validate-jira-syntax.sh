@@ -113,7 +113,7 @@ validate_file() {
     # `([^...\\]|\\.)*` skips escaped characters so \{ and \} don't false-positive.
     local brace_re='\{\{([^{}\\]|\\.)*\{|\{\{([^{}\\]|\\.)*\}([^{}\\]|\\.)*\}\}'
     if grep -qE "$brace_re" <<< "$content"; then
-        error "Found unescaped { or } inside {{...}} monospace block — Jira parser will render it as raw text. Escape as \\{ \\} or split the reference."
+        error "Found unescaped { or } inside {{...}} monospace block — Jira parser will render it as raw text. Escape as \\{ \\} or split the reference; next to {{ or }} an escaped brace breaks too, so use a {code} block there."
         echo "   Lines with issue:"
         grep -nE "$brace_re" <<< "$content" | head -3
     fi
@@ -122,14 +122,22 @@ validate_file() {
     # Measured against Jira Server 9.12 (POST /rest/api/1.0/render, 2026-12-10):
     # {{a\}}} renders "a" in monospace and a stray "}" after it, and {{\{a}}
     # renders "a" and a stray "{": the parser closes the span at the first "}}"
-    # and does not open it on "{{\{". With another character between the
-    # escaped brace and the delimiter ({{a\{b\}c}}, {{\}a}}, {{a\{}}) the span
-    # renders correctly. A space as that character ends monospace instead.
-    local edge_re='\{\{\\\{|\\\}\}\}'
-    if grep -qE "$edge_re" <<< "$content"; then
-        error "Found an escaped brace directly after {{ or directly before }} — Jira renders that brace outside the monospace span. Move the text into a {code} or {noformat} block, or put a non-space character between the brace and the delimiter."
+    # and does not open it on "{{\{". An escaped "}" right after "{{" or an
+    # escaped "{" right before "}}" ({{\}a}}, {{a\{}}) renders correctly, as
+    # does an escaped brace with other text between it and the delimiter
+    # ({{a\{b\}c}}). {code} and {noformat} content is verbatim and skipped;
+    # its lines are blanked rather than dropped, so line numbers stay right.
+    local edge_re='\{\{\\\{|\{\{.*\\\}\}\}'
+    local edge_content
+    edge_content=$(awk '
+        { probe = $0; n = gsub(/\{(code|noformat)(:[^}]*)?\}/, "", probe) }
+        inv || n > 0 { if (n % 2 == 1) inv = !inv; print ""; next }
+        { print }
+    ' <<< "$content")
+    if grep -qE "$edge_re" <<< "$edge_content"; then
+        error "Found an escaped { directly after {{, or an escaped } directly before }} — Jira renders that brace outside the monospace span. Put the text into a {code} or {noformat} block instead, without the {{ }} and without the backslashes."
         echo "   Lines with issue:"
-        grep -nE "$edge_re" <<< "$content" | head -3
+        grep -nE "$edge_re" <<< "$edge_content" | head -3
     fi
 
     # Check for unescaped * inside {{...}} monospace blocks. Jira still parses

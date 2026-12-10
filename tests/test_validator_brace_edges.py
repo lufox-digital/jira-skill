@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 VALIDATOR = Path(__file__).resolve().parents[1] / "skills/jira-syntax/scripts/validate-jira-syntax.sh"
-MESSAGE = "escaped brace directly after {{ or directly before }}"
+MESSAGE = "escaped { directly after {{, or an escaped } directly before }}"
 
 
 def _reported_lines(text: str, tmp_path: Path) -> list[str]:
@@ -57,6 +57,13 @@ def _reported_lines(text: str, tmp_path: Path) -> list[str]:
         ("See {{a\\{}}\n", []),
         # rendered: <tt>x } y</tt>
         ("See {{x \\} y}}\n", []),
+        # verbatim: {code}/{noformat} content is not markup
+        ("{noformat}\n{{a\\}}}\n{noformat}\n", []),
+        ("{code}\n\\texttt{\\{a\\}}}\n{code}\n", []),
+        # line numbers count the lines inside a verbatim block
+        ("{code}\nx\n{code}\nSee {{a\\}}}\n", ["4"]),
+        # prose about the rule, no monospace span on the line
+        ("Close with \\}}} in the markup.\n", []),
     ],
 )
 def test_escaped_brace_at_a_delimiter(text, lines, tmp_path):
