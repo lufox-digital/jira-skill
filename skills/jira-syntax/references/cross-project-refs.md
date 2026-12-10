@@ -42,13 +42,22 @@ Broken — the block falls apart on the raw `{`, and `backup-` renders bold:
 {{jira-*backup-*}}
 ```
 
-Correct — renders `compose.example.{yml,override.pga.yml}` and `jira-*backup-*` in monospace:
+Correct — renders `path/{a,b}.txt` and `jira-*backup-*` in monospace:
 
 ```
-{{compose.example.\{yml,override.pga.yml\}}}
+{{path/\{a,b\}.txt}}
 {{jira-\*backup-\*}}
 ```
 
+An escaped brace must not touch the span's own delimiter. Jira closes the span at the first `}}` and does not open it on `{{\{`, so the brace lands outside the monospace text (measured against Jira Server 9.12 on 2026-12-10):
+
+```
+{{compose.example.\{yml,override.pga.yml\}}}   -> "compose.example.{yml,override.pga.yml" plus a stray "}"
+{{\{a\}}}                                       -> "a" plus a stray "{}"
+```
+
+Put such text into a `{code}` or `{noformat}` block. A space between the brace and the delimiter does not help: it ends monospace altogether.
+
 Splitting into separate `{{...}}` references also works when escaping would hurt readability.
 
-The `validate-jira-syntax.sh` script catches the brace collision.
+The `validate-jira-syntax.sh` script catches both the raw brace and the escaped brace next to a delimiter.

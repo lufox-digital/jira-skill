@@ -383,3 +383,7 @@ will render it as raw text. Escape as \{ \} or split the reference.
 Escape the braces as `\{ \}`, split the reference, or move the whole line into
 a `{code}` block — a `{code}` block is usually the most readable for anything
 command-shaped.
+
+An escaped brace must not touch the span's delimiter: `{{\{a\}}}` and
+`{{state/$\{var.env\}}}` render the brace outside the monospace text, and the
+validator reports them as a separate error. Use a `{code}` block for those.

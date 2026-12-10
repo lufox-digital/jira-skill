@@ -104,7 +104,8 @@ validate_file() {
     # Check for unescaped { or } inside {{...}} monospace blocks. The Jira parser
     # is greedy and breaks on raw inner braces, rendering the block as raw text
     # (e.g. {{compose.example.{yml,override.pga.yml}}} renders verbatim).
-    # Backslash-escaped braces (\{ \}) render literally and are fine.
+    # Backslash-escaped braces (\{ \}) render literally and are fine, except
+    # next to the span's own delimiter (see the next check).
     # Two failure modes:
     #   1. {{ followed by another raw { before any } — e.g. {{path/{a,b}.txt}}
     #      or {{a{b}c}}.
@@ -115,6 +116,20 @@ validate_file() {
         error "Found unescaped { or } inside {{...}} monospace block — Jira parser will render it as raw text. Escape as \\{ \\} or split the reference."
         echo "   Lines with issue:"
         grep -nE "$brace_re" <<< "$content" | head -3
+    fi
+
+    # Check for an escaped brace that touches the span's own delimiter.
+    # Measured against Jira Server 9.12 (POST /rest/api/1.0/render, 2026-12-10):
+    # {{a\}}} renders "a" in monospace and a stray "}" after it, and {{\{a}}
+    # renders "a" and a stray "{": the parser closes the span at the first "}}"
+    # and does not open it on "{{\{". With another character between the
+    # escaped brace and the delimiter ({{a\{b\}c}}, {{\}a}}, {{a\{}}) the span
+    # renders correctly. A space as that character ends monospace instead.
+    local edge_re='\{\{\\\{|\\\}\}\}'
+    if grep -qE "$edge_re" <<< "$content"; then
+        error "Found an escaped brace directly after {{ or directly before }} — Jira renders that brace outside the monospace span. Move the text into a {code} or {noformat} block, or put a non-space character between the brace and the delimiter."
+        echo "   Lines with issue:"
+        grep -nE "$edge_re" <<< "$content" | head -3
     fi
 
     # Check for unescaped * inside {{...}} monospace blocks. Jira still parses
