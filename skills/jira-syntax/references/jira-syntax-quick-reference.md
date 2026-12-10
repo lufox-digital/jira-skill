@@ -384,6 +384,7 @@ Escape the braces as `\{ \}`, split the reference, or move the whole line into
 a `{code}` block — a `{code}` block is usually the most readable for anything
 command-shaped.
 
-An escaped brace must not touch the span's delimiter: `{{\{a\}}}` and
+An escaped `{` directly after `{{` or an escaped `}` directly before `}}` breaks
+the span: `{{\{a\}}}` and
 `{{state/$\{var.env\}}}` render the brace outside the monospace text, and the
 validator reports them as a separate error. Use a `{code}` block for those.

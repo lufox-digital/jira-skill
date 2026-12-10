@@ -62,6 +62,9 @@ def _reported_lines(text: str, tmp_path: Path) -> list[str]:
         ("{code}\n\\texttt{\\{a\\}}}\n{code}\n", []),
         # line numbers count the lines inside a verbatim block
         ("{code}\nx\n{code}\nSee {{a\\}}}\n", ["4"]),
+        # rendered: <tt>code</tt>, a monospace word and no code macro
+        ("Set {{code}} to 42.\nSee {{a\\}}} here.\n", ["2"]),
+        ("Set {{noformat}} here.\nSee {{a\\}}} here.\n", ["2"]),
         # prose about the rule, no monospace span on the line
         ("Close with \\}}} in the markup.\n", []),
     ],

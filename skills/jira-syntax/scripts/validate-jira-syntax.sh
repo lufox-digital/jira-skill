@@ -127,10 +127,11 @@ validate_file() {
     # does an escaped brace with other text between it and the delimiter
     # ({{a\{b\}c}}). {code} and {noformat} content is verbatim and skipped;
     # its lines are blanked rather than dropped, so line numbers stay right.
+    # A monospace word such as {{code}} is no macro tag and is removed first.
     local edge_re='\{\{\\\{|\{\{.*\\\}\}\}'
     local edge_content
     edge_content=$(awk '
-        { probe = $0; n = gsub(/\{(code|noformat)(:[^}]*)?\}/, "", probe) }
+        { probe = $0; gsub(/\{\{[^{}]*\}\}/, "", probe); n = gsub(/\{(code|noformat)(:[^}]*)?\}/, "", probe) }
         inv || n > 0 { if (n % 2 == 1) inv = !inv; print ""; next }
         { print }
     ' <<< "$content")

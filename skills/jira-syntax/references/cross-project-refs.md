@@ -49,7 +49,7 @@ Correct — renders `path/{a,b}.txt` and `jira-*backup-*` in monospace:
 {{jira-\*backup-\*}}
 ```
 
-An escaped brace must not touch the span's own delimiter. Jira closes the span at the first `}}` and does not open it on `{{\{`, so the brace lands outside the monospace text (measured against Jira Server 9.12 on 2026-12-10):
+An escaped `{` must not follow `{{` directly, and an escaped `}` must not precede `}}` directly. Jira closes the span at the first `}}` and does not open it on `{{\{`, so the brace lands outside the monospace text (measured against Jira Server 9.12 on 2026-12-10):
 
 ```
 {{compose.example.\{yml,override.pga.yml\}}}   -> "compose.example.{yml,override.pga.yml" plus a stray "}"
