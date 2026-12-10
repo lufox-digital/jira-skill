@@ -1,0 +1,1 @@
+- `validate-jira-syntax.sh` reports an escaped `{` directly after `{{` or an escaped `}` directly before `}}` (`{{\{a}}`, `{{a\}}}`): Jira renders that brace outside the monospace span. The `cross-project-refs.md` example that showed `{{compose.example.\{yml,override.pga.yml\}}}` as correct rendered with a stray `}` and is replaced.
