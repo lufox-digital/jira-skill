@@ -146,7 +146,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-delete \
     --ids-file ids.txt
 ```
 
-Get the IDs from `jira-link list <ISSUE-KEY> --json` first.
+Get the IDs from `jira-link --json list <ISSUE-KEY>` first.
 
 ### `invert` — fix a backwards link in one shot
 

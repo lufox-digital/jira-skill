@@ -1,1 +1,1 @@
-- `SKILL.md` states that `--json` and `--quiet` go before the subcommand (`jira-issue.py --json get KEY`); after it, click rejects them with `No such option`.
+- `SKILL.md` states that the global options (`--json`, `--quiet`, `--debug`, `--profile`, `--env-file`) go before the subcommand (`jira-issue.py --json get KEY`); after it, click rejects them with `No such option`. Nine examples in `SKILL.md`, the references, the README and the scripts' `--help` texts that put `--json` after the subcommand are corrected.
