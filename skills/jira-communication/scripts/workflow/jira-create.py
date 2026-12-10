@@ -24,6 +24,7 @@ if _lib_path.exists():
 
 import click
 from lib.client import LazyJiraClient, resolve_assignee, resolve_subtask_type
+from lib.duplicates import find_possible_duplicates, format_hits
 from lib.input import read_stdin_utf8
 from lib.markup_cli import MarkupGates, guard_wiki_markup, markup_options
 from lib.output import error, format_output, success, warning
@@ -73,6 +74,11 @@ def cli(ctx, output_json: bool, quiet: bool, env_file: str | None, profile: str 
 @click.option("--components", help="Comma-separated component names")
 @click.option("--fields-json", help="JSON string of additional fields")
 @click.option("--no-verify-mentions", is_flag=True, help="Skip [~username] mention verification in --description")
+@click.option(
+    "--no-duplicate-check",
+    is_flag=True,
+    help="Skip the search for open issues created in the last 14 days with words of SUMMARY",
+)
 @markup_options
 @click.option("--dry-run", is_flag=True, help="Show what would be created without making changes")
 @click.pass_context
@@ -90,6 +96,7 @@ def issue(
     components: str | None,
     fields_json: str | None,
     no_verify_mentions: bool,
+    no_duplicate_check: bool,
     gates: MarkupGates,
     dry_run: bool,
 ):
@@ -114,6 +121,10 @@ def issue(
       jira-create issue PROJ "Sprint goal" --type Epic
 
       jira-create issue PROJ "Test" --type Task --dry-run
+
+    Before creating (and in --dry-run), searches all projects for open issues
+    created in the last 14 days that share words with SUMMARY and lists them on
+    stderr. It only warns; the issue is created either way.
     """
     client = ctx.obj["client"]
 
@@ -214,6 +225,8 @@ def issue(
             sys.exit(1)
         fields.update(extra_fields)
 
+    duplicates = None if no_duplicate_check else _duplicate_check(client, summary, ctx.obj)
+
     # Dry run
     if dry_run:
         warning("DRY RUN - No issue will be created")
@@ -246,6 +259,8 @@ def issue(
         if ctx.obj["quiet"]:
             print(result["key"])
         elif ctx.obj["json"]:
+            if duplicates is not None and isinstance(result, dict):
+                result = {**result, **duplicates}
             format_output(
                 with_ticket_state(client, result["key"], result, writing=False, ctx_obj=ctx.obj), as_json=True
             )
@@ -514,6 +529,29 @@ def project(
         error(f"Project {key} was created, but the Tempo account {account['key']} could not be fully applied.")
     if settings_failed or account_failed:
         sys.exit(1)
+
+
+def _duplicate_check(client, summary: str, ctx_obj: dict) -> dict | None:
+    """Search for possible duplicates of SUMMARY and print them to stderr.
+
+    Returns the fields for --json output: ``possible_duplicates`` is the list
+    of hits (empty when the search found nothing), or None with
+    ``duplicate_check_error`` naming the exception when the search failed.
+    Returns None under --quiet, which skips the search, like the claim warning
+    before a comment. Never raises: a failed search must not stop the create.
+    """
+    if ctx_obj.get("quiet"):
+        return None
+    try:
+        hits, unranked = find_possible_duplicates(client, summary)
+    except Exception as e:
+        # Exception, not RequestException: AuthenticationError is neither.
+        warning(f"Duplicate check did not run, nobody searched for an existing issue: {type(e).__name__}: {e}")
+        return {"possible_duplicates": None, "duplicate_check_error": type(e).__name__}
+    lines = format_hits(hits, unranked)
+    if lines:
+        print("\n".join(lines), file=sys.stderr)
+    return {"possible_duplicates": hits}
 
 
 def _is_verbose(ctx_obj: dict) -> bool:

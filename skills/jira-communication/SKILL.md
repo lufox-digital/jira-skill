@@ -89,6 +89,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py issue PROJ "Summary" 
 > **Terminal transitions**: pass `--resolution <value>` (`Done`, `Won't do`); if rejected ("cannot be set"),
 > retry without it — `references/intent-verbs.md`. **Versions**: read `references/versions.md` before `jira-version.py`.
 > **Mentions**: posting commands verify `[~username]` (miss → suggestions); `get`/`work` print usernames (`references/fields-and-users.md`).
+> **Duplicates**: `jira-create.py issue` lists open issues of all projects from the last 14 days that share words with the summary; run it with `--dry-run` first to read them before anything is created (`references/creation.md`).
 
 ## Related Skills
 
