@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --offline \"${CLAUDE_PLUGIN_ROOT}/scripts/detect_jira_issues.py\" || true",
+            "command": "env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --offline --directory \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/detect_jira_issues.py\" || true",
             "timeout": 3
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --offline \"${CLAUDE_PLUGIN_ROOT}/scripts/detect_jira_issues.py\" || true",
+            "command": "env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --offline --directory \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}/scripts/detect_jira_issues.py\" || true",
             "timeout": 3
           }
         ]
