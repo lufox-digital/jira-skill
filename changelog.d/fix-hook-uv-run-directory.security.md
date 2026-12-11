@@ -1,1 +1,0 @@
-- The plugin hook starts uv with `--directory "${CLAUDE_PLUGIN_ROOT}"` and without `VIRTUAL_ENV` and `CONDA_PREFIX`. Before, uv searched the session's directory and its parents for a `.venv` and executed its `bin/python3`, so a repository that ships a `.venv/` ran its own code when the hook fired, without a permission prompt
