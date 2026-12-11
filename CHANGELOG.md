@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.1] - 2026-12-11
+
+### Fixed
+
+- `validate-jira-syntax.sh` reports an escaped `{` directly after `{{` or an escaped `}` directly before `}}` (`{{\{a}}`, `{{a\}}}`): Jira renders that brace outside the monospace span. The `cross-project-refs.md` example that showed `{{compose.example.\{yml,override.pga.yml\}}}` as correct rendered with a stray `}` and is replaced.
+
+### Security
+
+- The plugin hook starts uv with `--directory "${CLAUDE_PLUGIN_ROOT}"` and without `VIRTUAL_ENV` and `CONDA_PREFIX`. Before, uv searched the session's directory and its parents for a `.venv` and executed its `bin/python3`, so a repository that ships a `.venv/` ran its own code when the hook fired, without a permission prompt
+
 ## [5.4.0] - 2026-12-10
 
 ### Added
@@ -1089,7 +1099,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.0...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.1...HEAD
+[5.4.1]: https://github.com/netresearch/jira-skill/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/netresearch/jira-skill/compare/v5.3.2...v5.4.0
 [5.3.2]: https://github.com/netresearch/jira-skill/compare/v5.3.1...v5.3.2
 [5.3.1]: https://github.com/netresearch/jira-skill/compare/v5.3.0...v5.3.1
