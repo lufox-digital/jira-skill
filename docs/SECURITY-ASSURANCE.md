@@ -14,7 +14,7 @@ This document states what a user can expect from this repository in terms of sec
 | Prompt hook | `hooks/hooks.json`, `scripts/detect_jira_issues.py` | On the user's machine as a Claude Code `UserPromptSubmit` hook on every prompt, and as a `SessionStart` hook after compaction or `/clear`, when the skill is installed as a plugin. |
 | Wiki markup validator | `skills/jira-syntax/scripts/validate-jira-syntax.sh` | On the user's machine; reads text from a file or stdin and prints findings. It makes no network request. |
 | Templates | `skills/jira-syntax/templates/*.md` | Text the user or the agent copies into Jira tickets. |
-| Maintainer tools | `scripts/generate-strikethrough-corpus.py`, `scripts/verify-render-oracle.py`, `scripts/verify-harness.sh`, `evals/run-evals.sh`, `Build/` | On maintainers' machines and in this repository's CI. |
+| Maintainer tools | `scripts/generate-strikethrough-corpus.py`, `scripts/verify-render-oracle.py`, `scripts/verify-harness.sh`, `evals/run-evals.sh` | On maintainers' machines and in this repository's CI. |
 
 The repository ships no server component and no container image. It keeps no data of its own beyond the credential files the setup script writes and the attachments a user downloads. The only secrets it handles are the user's Jira credentials, described in the next section.
 
