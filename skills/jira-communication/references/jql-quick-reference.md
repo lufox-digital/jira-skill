@@ -27,6 +27,18 @@ Both forms support the same sort keys (any indexed Jira field) and the
 same `ASC` / `DESC` direction modifiers. The flag form is friendlier when
 JQL is composed programmatically and the base query should stay untouched.
 
+## Project keys that are reserved words
+
+A project key that is also a JQL keyword needs double quotes. `NEXT` is one:
+`project = NEXT` fails with "'NEXT' is a reserved JQL word. You must
+surround it in quotation marks", and `project = "NEXT"` works. Quoting is
+safe for every key, so quote the key whenever a query is built from a
+variable.
+
+```bash
+jira-search query 'project = "NEXT" AND issuetype = Epic ORDER BY updated DESC'
+```
+
 ## Operators
 
 ### Comparison

@@ -1,0 +1,1 @@
+- The JQL quick reference says that a project key which is a JQL keyword, such as `NEXT`, needs double quotes.
