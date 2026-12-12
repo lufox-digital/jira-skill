@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.2] - 2026-12-12
+
+### Security
+
+- `SKILL.md`, the `jira-communication` references and the `jira-syntax`
+  templates start every shipped script in the two-step uv form
+  (`uv python find --system`, then `uv run --python "$PY"`), so a `.venv`
+  in the session's directory can no longer supply the interpreter (CWE-427,
+  lufox-digital/skill-repo-skill#518). The `Bash(uv run …)` entry is gone
+  from `allowed-tools`, so Claude Code asks before each script start.
+
 ## [5.4.1] - 2026-12-11
 
 ### Fixed
@@ -1099,7 +1110,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.1...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.2...HEAD
+[5.4.2]: https://github.com/netresearch/jira-skill/compare/v5.4.1...v5.4.2
 [5.4.1]: https://github.com/netresearch/jira-skill/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/netresearch/jira-skill/compare/v5.3.2...v5.4.0
 [5.3.2]: https://github.com/netresearch/jira-skill/compare/v5.3.1...v5.3.2
