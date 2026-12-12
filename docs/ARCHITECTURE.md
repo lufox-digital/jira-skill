@@ -53,6 +53,8 @@ These decisions concern the Jira commands evaluated on 2026-12-02 at [revision c
 
 **Status:** Accepted.
 
+**Touches:** `skills/jira-communication/scripts/core/jira-search.py`
+
 **Decision.** Keep the table and JSON export for JQL searches. Defer the proposed compact page containing issue keys, complete field values and pagination metadata. Consumers can continue to export successive pages for local processing.
 
 **Evidence.** In eight native tasks per format, the compact page reduced captured tool output from 5,019 to 3,213 tokens and total model use from 78,186 to 72,025. Both returned eight exact answers. The candidate made additional helper calls in three runs. On cases derived from archived searches, total use rose 5.1%.
@@ -65,6 +67,8 @@ Direct multipage reading favored the prototype when the answer required every li
 
 **Status:** Accepted.
 
+**Touches:** `skills/jira-communication/scripts/workflow/jira-comment.py`, `skills/jira-communication/scripts/core/jira-issue.py`, `skills/jira-communication/scripts/lib/render.py`
+
 **Decision.** Keep the existing comment-list response for issue discussion. Defer replacing bodies with an ID, timestamp and short preview followed by a detail lookup.
 
 **Evidence.** The native task required the latest visible comment verbatim. Eight of eight answers were exact in each arm. The preview cut captured tool output from 7,537 to 2,756 tokens. Model tool calls rose from nine to 16, and task totals rose from 63,119 to 76,175 (+20.7%). Archive-shaped cases cost 4.0% more and small controls 44.2% more with previews. A short preview can identify a comment while leaving its correction or decision in the omitted text.
@@ -74,6 +78,8 @@ Direct multipage reading favored the prototype when the answer required every li
 ### ADR 3. Keep full worklog entries for totals and detail questions
 
 **Status:** Accepted.
+
+**Touches:** `skills/jira-communication/scripts/core/jira-worklog.py`, `skills/jira-communication/scripts/utility/jira-worklog-query.py`
 
 **Decision.** Keep the existing worklog listing. Defer returning only a seconds total and per-entry IDs, issue keys and seconds with separately fetched descriptions.
 
@@ -85,6 +91,8 @@ Direct multipage reading favored the prototype when the answer required every li
 
 **Status:** Accepted.
 
+**Touches:** `skills/jira-syntax/scripts/validate-jira-syntax.sh`
+
 **Decision.** Keep the validator's diagnostics and exit status available alongside the exact Jira markup. The tested alternative gave the model the same material.
 
 **Evidence.** A replay of two historical cases in both orders yielded 764 tool tokens in each arm. Both produced 4/4 exact answers and cost 6,360 and 6,333 model tokens respectively. Passing and failing controls also had identical tool output (450 tokens per arm). The small difference in model totals cannot be attributed to an output change.
@@ -94,6 +102,8 @@ Direct multipage reading favored the prototype when the answer required every li
 ### ADR 5. Keep QA text self-contained
 
 **Status:** Accepted.
+
+**Touches:** `skills/jira-communication/scripts/core/jira-issue.py`, `skills/jira-communication/scripts/utility/jira-qa-gather.py`, `skills/jira-communication/scripts/lib/render.py`
 
 **Decision.** Keep repeated lines in ordinary and peer QA text. The candidate replaced identical lines of at least 72 characters with references to their first occurrence. Consumers reading a slice would then need access to the referenced line.
 
@@ -106,6 +116,8 @@ On synthetic evidence extraction, totals per exact answer rose from 2,637 (7/8 e
 ### ADR 6. Preserve the peer QA JSON field contract
 
 **Status:** Accepted.
+
+**Touches:** `skills/jira-communication/scripts/utility/jira-qa-gather.py`
 
 **Decision.** Keep full JSON values at their documented locations. The proposed encoding replaces duplicate descriptions, comments and issue links with paths to values already present in the bundle. Existing readers would need a decoder to access the replaced fields.
 
