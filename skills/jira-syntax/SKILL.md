@@ -6,7 +6,7 @@ description: "Use when writing or formatting Jira descriptions, comments, or any
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
 metadata:
   author: Lufox Digital GmbH
-  version: "5.4.2"
+  version: "5.4.3"
   repository: https://github.com/lufox-digital/jira-skill
 ---
 

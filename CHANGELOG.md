@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.3] - 2026-12-12
+
+### Fixed
+
+- The JQL quick reference says that a project key which is a JQL keyword, such as `NEXT`, needs double quotes.
+
 ## [5.4.2] - 2026-12-12
 
 ### Security
@@ -1110,7 +1116,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.2...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.3...HEAD
+[5.4.3]: https://github.com/netresearch/jira-skill/compare/v5.4.2...v5.4.3
 [5.4.2]: https://github.com/netresearch/jira-skill/compare/v5.4.1...v5.4.2
 [5.4.1]: https://github.com/netresearch/jira-skill/compare/v5.4.0...v5.4.1
 [5.4.0]: https://github.com/netresearch/jira-skill/compare/v5.3.2...v5.4.0
