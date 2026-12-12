@@ -47,11 +47,11 @@ User prompt (e.g., "search Jira for open bugs")
 
 ## Output format decision records
 
-These proposals concern the Jira commands evaluated on 2026-12-02 at [revision cc2155a](https://github.com/netresearch/jira-skill/tree/cc2155a79b94d864cd75544eca2f82c39d6dca60). Each comparison below gives the existing format first. The model tests used Claude Haiku 5.5 with caching disabled, frozen anonymized or synthetic cases, an expected answer fixed before the run, and paired runs in both orders. Task totals include fresh input, output and follow-up rounds across all attempts. Tool output counts use `o200k_base` and measure a different quantity. Repeated runs on these small samples do not establish monthly savings.
+These decisions concern the Jira commands evaluated on 2026-12-02 at [revision cc2155a](https://github.com/netresearch/jira-skill/tree/cc2155a79b94d864cd75544eca2f82c39d6dca60). Each comparison below gives the existing format first. The model tests used Claude Haiku 5.5 with caching disabled, frozen anonymized or synthetic cases, an expected answer fixed before the run, and paired runs in both orders. Task totals include fresh input, output and follow-up rounds across all attempts. Tool output counts use `o200k_base` and measure a different quantity. Repeated runs on these small samples do not establish monthly savings.
 
 ### ADR 1. Preserve existing search and export formats
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep the table and JSON export for JQL searches. Defer the proposed compact page containing issue keys, complete field values and pagination metadata. Consumers can continue to export successive pages for local processing.
 
@@ -63,7 +63,7 @@ Direct multipage reading favored the prototype when the answer required every li
 
 ### ADR 2. Keep full comment bodies available on the first read
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep the existing comment-list response for issue discussion. Defer replacing bodies with an ID, timestamp and short preview followed by a detail lookup.
 
@@ -73,7 +73,7 @@ Direct multipage reading favored the prototype when the answer required every li
 
 ### ADR 3. Keep full worklog entries for totals and detail questions
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep the existing worklog listing. Defer returning only a seconds total and per-entry IDs, issue keys and seconds with separately fetched descriptions.
 
@@ -83,7 +83,7 @@ Direct multipage reading favored the prototype when the answer required every li
 
 ### ADR 4. Retain the existing syntax validation output
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep the validator's diagnostics and exit status available alongside the exact Jira markup. The tested alternative gave the model the same material.
 
@@ -93,7 +93,7 @@ Direct multipage reading favored the prototype when the answer required every li
 
 ### ADR 5. Keep QA text self-contained
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep repeated lines in ordinary and peer QA text. The candidate replaced identical lines of at least 72 characters with references to their first occurrence. Consumers reading a slice would then need access to the referenced line.
 
@@ -105,7 +105,7 @@ On synthetic evidence extraction, totals per exact answer rose from 2,637 (7/8 e
 
 ### ADR 6. Preserve the peer QA JSON field contract
 
-**Status:** Proposed.
+**Status:** Accepted.
 
 **Decision.** Keep full JSON values at their documented locations. The proposed encoding replaces duplicate descriptions, comments and issue links with paths to values already present in the bundle. Existing readers would need a decoder to access the replaced fields.
 
