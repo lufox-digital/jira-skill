@@ -18,10 +18,10 @@ Whenever you have a Jira issue key and need more than just meta. Each verb compo
 ## The four verbs
 
 ```bash
-jira-issue.py work    KEY   # description + all comments + attachments + links
-jira-issue.py qa      KEY   # description + handover bundle (comments around INTO_QA transition)
-jira-issue.py qa-fail KEY   # description + reviewer rejection + implementer scope context
-jira-issue.py act     KEY   # meta + available transitions
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" work    KEY   # description + all comments + attachments + links
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" qa      KEY   # description + handover bundle (comments around INTO_QA transition)
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" qa-fail KEY   # description + reviewer rejection + implementer scope context
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" act     KEY   # meta + available transitions
 ```
 
 `work` opens with a `!! CLAIM KEY` notice on stderr when the ticket is not assigned to you or its status category is To Do/Done or its name is in `qa_status_names` or `resolved_status_names` (Reopened has category To Do); `--json` carries it as `claim: {needed, reasons, commands}`. `working_status_names` plays no part: it lists where rejected work lands and includes Open and Backlog.
@@ -87,9 +87,9 @@ Pass `--resolution` with the value that matches the outcome wherever the transit
 | No longer relevant | `Obsolete` |
 
 ```bash
-jira-transition.py do PROJ-123 "Resolved" --resolution Done
-jira-transition.py do PROJ-123 "Resolved" --resolution "Won't do"
-jira-transition.py do PROJ-123 "Resolved" --resolution Duplicate
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" do PROJ-123 "Resolved" --resolution Done
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" do PROJ-123 "Resolved" --resolution "Won't do"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" do PROJ-123 "Resolved" --resolution Duplicate
 ```
 
 #### When the screen rejects `--resolution`
@@ -113,10 +113,10 @@ The transition itself is atomic — the whole POST is rejected, so nothing half-
 
    ```bash
    # One ticket
-   jira-search.py query "key = PROJ-123 AND resolution is EMPTY"
+   PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" query "key = PROJ-123 AND resolution is EMPTY"
 
    # Whole project — audit everything that closed without a resolution
-   jira-search.py query "project = PROJ AND statusCategory = Done AND resolution is EMPTY" -f key,status
+   PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" query "project = PROJ AND statusCategory = Done AND resolution is EMPTY" -f key,status
    ```
 
    A hit means the resolution is genuinely missing — say so to the user instead of treating step 2 as success. (`resolution is EMPTY` is the "unresolved" mapping in `references/jql-cookbook.md`'s phrase table; note its *"Resolution helpers"* heading is about resolving fuzzy **names**, not this field.)
@@ -142,7 +142,7 @@ jira-transition.py do PROJ-123 371
 Pass it with `--fields-json`, same shape as `jira-issue.py update`:
 
 ```bash
-jira-transition.py do PROJ-123 371 --resolution Done \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" do PROJ-123 371 --resolution Done \
   --fields-json '{"summary": "Unchanged summary, resubmitted because the screen demands it"}'
 ```
 
@@ -164,9 +164,9 @@ need one `list` + one `do` per stage — closing a ticket deep in such a workflo
 walking from the current status to a target.
 
 ```bash
-jira-transition.py path PROJ-123 Closed --resolution Done   # walk all the way to Closed
-jira-transition.py path PROJ-123 "Ready for deployment"     # walk to an intermediate gate
-jira-transition.py path PROJ-123 Closed --dry-run           # preview the first step
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" path PROJ-123 Closed --resolution Done   # walk all the way to Closed
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" path PROJ-123 "Ready for deployment"     # walk to an intermediate gate
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" path PROJ-123 Closed --dry-run           # preview the first step
 ```
 
 It is a **greedy** walk, not a graph search: the Jira API only exposes the
@@ -229,7 +229,7 @@ Before (6 calls): `jira-issue get`, `jira-comment list`, `jira-comment list | ta
 After (1 call):
 
 ```bash
-jira-issue.py qa-fail NRS-4412
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" qa-fail NRS-4412
 ```
 
 Returns: description + Sebastian's scope-setting handover comment + Björn's full AC review with rejection + Sebastian's response + subsequent resolution. Chronologically sorted, ready to read.
