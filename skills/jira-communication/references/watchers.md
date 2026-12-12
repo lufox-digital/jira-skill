@@ -65,9 +65,9 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 ### Bulk patterns (no server-side bulk endpoint)
 
 ```bash
-# Watch every child of an epic
-PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query '"Epic Link" = PROJ-789' | jq -r '.[].key' > "${TMPDIR:-/tmp}/epic-keys.txt"
-while read -r key; do PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-watchers.py" add "$key"; done < "${TMPDIR:-/tmp}/epic-keys.txt"
+# Watch every child of an epic; the status is non-zero when one add failed
+KEYS=$(mktemp) && PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query '"Epic Link" = PROJ-789' | jq -r '.[].key' > "$KEYS"
+rc=0; while read -r key; do PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-watchers.py" add "$key" || rc=1; done < "$KEYS"; rm -f "$KEYS"; [ "$rc" = 0 ]
 ```
 
 ## Gotchas

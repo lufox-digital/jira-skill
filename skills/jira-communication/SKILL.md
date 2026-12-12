@@ -9,7 +9,7 @@ metadata:
   author: Lufox Digital GmbH
   version: "5.4.1"
   repository: https://github.com/lufox-digital/jira-skill
-allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/*) Read Write
+allowed-tools: Read Write
 ---
 
 # Jira Communication
