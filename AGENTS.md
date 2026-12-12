@@ -10,6 +10,8 @@
 
 Claude Code plugin with two skills. See SKILL.md in each skill directory for usage docs.
 
+**ADRs:** no separate directory. See the [output format ADRs](docs/ARCHITECTURE.md#output-format-decision-records) and [key design decisions](docs/ARCHITECTURE.md#key-design-decisions).
+
 ## Global rules
 
 - Keep PRs small (~300 net LOC)
