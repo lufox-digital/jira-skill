@@ -11,13 +11,13 @@ Load this reference whenever the user needs to: look up a custom field ID, list 
 
 ```bash
 # Resolve a specific identifier — prints the canonical record
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py get john.doe
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py" get john.doe
 
 # Free-text search (by display name or email fragment)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py search "doreen"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py" search "doreen"
 
 # The current authenticated user (what `--assignee me` resolves to)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py me
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-user.py" me
 ```
 
 Useful when `--assignee`, `--reporter`, or `--user` rejects a value: search returns the canonical username (Server/DC) or accountId (Cloud) the API expects.
@@ -28,28 +28,28 @@ Useful when `--assignee`, `--reporter`, or `--user` rejects a value: search retu
 
 ```bash
 # Assign to a user (or to self)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 --assignee john.doe
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 --assignee me
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --assignee john.doe
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --assignee me
 
 # Unassign — clear the assignee (no dedicated flag; use the field directly)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 --fields-json '{"assignee": null}'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --fields-json '{"assignee": null}'
 ```
 
 There is no `--unassign` flag: `--assignee` only *sets* a value. To clear the
 assignee, pass `{"assignee": null}` via `--fields-json` (works on Server/DC). On
 some instances a `null` assignment can revert to a project default rather than
-"Unassigned" — verify with `uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py get PROJ-123`
+"Unassigned" — verify with `PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" get PROJ-123`
 afterwards (look for `Assignee: Unassigned`).
 
 ## Custom fields
 
 ```bash
 # Search field metadata by name fragment
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py search "sprint"
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py search "epic"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" search "sprint"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" search "epic"
 
 # Dump all fields as JSON (for grep/jq pipelines)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py --json search ""
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" --json search ""
 ```
 
 The key you need for `--fields-json` is the `id` (e.g. `customfield_<N>`) — not the human name.
@@ -63,9 +63,9 @@ flag and the allowed values, instead of calling `createmeta`/`editmeta` by hand:
 
 ```bash
 # create screen of an issue type (name or id)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py meta PROJ Task
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" meta PROJ Task
 # edit screen of an existing issue
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py meta --edit PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" meta --edit PROJ-123
 ```
 
 `--json` prints the raw field objects (incl. every allowed value), `--quiet` the
@@ -75,7 +75,7 @@ admin; no payload shape makes Jira accept it.
 ## Issue types per project
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py types PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" types PROJ
 ```
 
 Prints every issue type the project accepts, including sub-task types. Issue type names are **case-sensitive** on create (`jira-create.py --type`).
@@ -98,7 +98,7 @@ field whose name reads like a number often is not one, and the mismatch surfaces
 
 ```bash
 # schema.type for one field — the half that decides how to parse the value
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py --json search "budget" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-fields.py" --json search "budget" \
   | jq -r '.[] | "\(.id)\t\(.schema.type // "—")\t\(.schema.items // "-")\t\(.name)"'
 ```
 

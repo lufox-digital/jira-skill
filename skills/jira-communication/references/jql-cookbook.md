@@ -158,7 +158,7 @@ No resolvers needed. No ambiguity worth surfacing.
 Not a JQL question — use the changelog:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" \
     time-in-status PROJ-123 --status review
 ```
 

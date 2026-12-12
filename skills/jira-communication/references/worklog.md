@@ -17,10 +17,10 @@ The team convention belongs in an `AGENTS.md` or a team runbook, not in this ski
 
 ```bash
 # Simplest — logs "now" against your account
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py add PROJ-123 2h --comment "Work done"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" add PROJ-123 2h --comment "Work done"
 
 # Explicit start time
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py add PROJ-123 1h30m \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" add PROJ-123 1h30m \
     --started "2026-04-20T14:00:00" --comment "Research session"
 ```
 
@@ -34,17 +34,17 @@ Every `add` prints the new `Worklog ID`, and `list` shows the id of each entry �
 
 ```bash
 # See which entries exist, with their ids
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" list PROJ-123
 #   [2026-08-06] Jane Doe: 45m  (id 409062)
 
 # Preview — shows the entry that would go away, deletes nothing
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py delete PROJ-123 409062 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" delete PROJ-123 409062 --dry-run
 
 # Delete it
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py delete PROJ-123 409062
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" delete PROJ-123 409062
 
 # Delete it without touching the remaining estimate
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py delete PROJ-123 409062 --keep-remaining
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" delete PROJ-123 409062 --keep-remaining
 ```
 
 `delete` fetches the entry first and echoes its date, author and duration, so a mistyped id surfaces before anything is removed rather than after. `WORKLOG_ID` must be numeric, and `delete` removes nothing when the fetched entry does not carry that id. Deleting your own worklog needs the "Delete Own Worklogs" permission; someone else's needs "Delete All Worklogs".
@@ -61,18 +61,18 @@ So after a default delete the estimate can be higher than before the deleted ent
 
 ```bash
 # Default: my worklogs for the current week
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py"
 
 # By project with per-entry detail
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py --project PROJ --detail
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" --project PROJ --detail
 
 # By date range, JSON output
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" \
     --from 2026-03-01 --to 2026-03-31 --json
 
 # By epic or sprint
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py --epic PROJ-1940
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py --sprint 916
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" --epic PROJ-1940
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" --sprint 916
 ```
 
 `--detail` shows individual worklog entries grouped by issue. Default output groups by issue with per-issue and grand totals. `--json` emits the raw worklog list — pipe to `jq` for custom reports.
@@ -83,7 +83,7 @@ To get the worked time booked to a **Tempo account** (a customer) for a month �
 
 ```bash
 # Total worked time for a customer account in a month (all workers)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" \
     --tempo-account ACME --from 2026-06-01 --to 2026-06-30 --detail
 ```
 
@@ -110,7 +110,7 @@ The likely cause is the user's Tempo permission to view other people's worklogs;
 ```bash
 # 1. the issues: "Account" is the Tempo account field. -n defaults to 50 — set it,
 #    and page with --start-at when the account has more issues than that.
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query \
     '"Account" in (ACME) AND worklogDate >= 2025-10-01' -f key -n 500
 # 2. per issue: GET /rest/api/2/issue/<KEY>/worklog
 #    (sum timeSpentSeconds of the worklogs whose `started` falls in the window)
@@ -130,6 +130,6 @@ In the case this was measured on, 112 h of the 1,288 h the user's token found in
 `--from` and `--to` accept plain `YYYY-MM-DD`. For rolling queries, compute the dates in the shell:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-worklog-query.py" \
     --from "$(date -d 'monday last week' -I)" --to "$(date -I)"
 ```

@@ -11,14 +11,14 @@ Load this reference whenever the user wants to attach a file to an issue, downlo
 
 ```bash
 # Simple upload (single file per invocation)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py add PROJ-123 screenshot.png
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" add PROJ-123 screenshot.png
 
 # Preview (no upload, just show what would be sent)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py add PROJ-123 /tmp/report.pdf --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" add PROJ-123 /tmp/report.pdf --dry-run
 
 # Multiple files — call `add` once per file
 for file in a.png b.png c.pdf; do
-    uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py add PROJ-123 "$file"
+    PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" add PROJ-123 "$file"
 done
 ```
 
@@ -30,7 +30,7 @@ done
 
 ```bash
 # Positional: full URL (or /rest/api/2/attachment/content/<id>) + output file
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py download \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" download \
     "https://jira.example.com/rest/api/2/attachment/content/12345" \
     ./attachments/report.pdf
 ```
@@ -43,7 +43,7 @@ The output location is the **second positional argument** (`OUTPUT_FILE`), not a
 
 ```bash
 out=./attachments/report.pdf
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py download "$url" "$out" || {
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" download "$url" "$out" || {
     echo "ERROR: download failed" >&2
     exit 1
 }
@@ -57,13 +57,13 @@ To grab every attachment on an issue in one call (no need to harvest URLs first)
 
 ```bash
 # All attachments into the current directory
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py download-all PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" download-all PROJ-123
 
 # Into a specific directory (created if missing, must stay within cwd)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py download-all PROJ-123 --dir ./attachments
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" download-all PROJ-123 --dir ./attachments
 
 # Preview the list without downloading
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py download-all PROJ-123 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-attachment.py" download-all PROJ-123 --dry-run
 ```
 
 ## Safety guarantees

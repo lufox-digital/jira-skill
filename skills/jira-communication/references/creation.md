@@ -11,7 +11,7 @@ Load this reference whenever the user wants to create a sub-task (`--parent`), s
 
 ```bash
 # --type auto-resolves to the right sub-task issue type for the parent's project
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py issue PROJ "Fix flaky test" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" issue PROJ "Fix flaky test" \
     --type Bug --parent PROJ-100
 ```
 
@@ -20,7 +20,7 @@ When `--parent` is provided, `jira-create.py` resolves the sub-task issue type f
 ## Custom reporter
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py issue PROJ "User-reported bug" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" issue PROJ "User-reported bug" \
     --type Bug --reporter jane.doe
 ```
 
@@ -29,7 +29,7 @@ Value is the accountId on Cloud, the username on Server/DC. Resolve via `jira-us
 ## Components
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py issue PROJ "Summary" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" issue PROJ "Summary" \
     --type Task --components "Backend,API"
 ```
 
@@ -38,7 +38,7 @@ Components must already exist on the project.
 ## Custom fields on create
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py issue PROJ "Summary" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" issue PROJ "Summary" \
     --type Task \
     --fields-json '{"customfield_SPRINT": 916, "customfield_EPIC": "PROJ-1940"}'
 ```
@@ -52,8 +52,8 @@ Sprint ID is an integer, not an array. Epic Link is the epic's issue key as a st
 ## Admin-scope commands: `jira-create.py project` and `tempo-account.py`
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py project PROJ "Project Name" --from-project OTHERPROJ --lead jdoe
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py account link 42 PROJ --default
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" project PROJ "Project Name" --from-project OTHERPROJ --lead jdoe
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py" account link 42 PROJ --default
 ```
 
 `--from-project` copies the schemes (permissions, notifications, workflow, issue types), not the project settings, the role members or the Tempo account link. Four options cover what it leaves out:
@@ -64,7 +64,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py account link 42 PRO
 - `--tempo-account ID|KEY` links that Tempo account as the new project's default account (what `tempo-account.py account link ID PROJ --default` does) and, with `--bootstrap-issues`, sets it on the bootstrap issue. The issue's account field is found by its Tempo field type, not by name or id. An unknown account, or one that is not OPEN (CLOSED, ARCHIVED), aborts before anything is created; keys are case-insensitive and an all-digit value is read as an id. With `--json` the output carries a `tempoAccount` object (`id`, `key`, `linked`, `default`, `bootstrapIssue`, `bootstrapField`, `bootstrapFieldSet`; `null` without the option). Without the option the command warns that no Tempo account is linked (in a `--dry-run` and in a run without `--json` or `--quiet`; a `--json` run reports `"tempoAccount": null` instead): the bootstrap issue then gets whatever Tempo falls back to.
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py project OPSPROJ "OPS Project Name" --from-project PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py" project OPSPROJ "OPS Project Name" --from-project PROJ \
     --lead jdoe --copy-roles --category Support --assignee-type PROJECT_LEAD --tempo-account OPSPROJ \
     --bootstrap-issues --dry-run
 ```
@@ -74,10 +74,10 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-create.py project OPSPROJ "OPS 
 Read commands, to look up the numeric id `account link` needs or to mirror an existing account's customer, category and lead:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py account get OPSPROJ          # customer, category, lead, linked projects (* default)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py --quiet account get OPSPROJ  # just the numeric id
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py account list --customer CUST --project PROJ
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py customer list --search "Example"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py" account get OPSPROJ          # customer, category, lead, linked projects (* default)
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py" --quiet account get OPSPROJ  # just the numeric id
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py" account list --customer CUST --project PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/tempo-account.py" customer list --search "Example"
 ```
 
 `account get` takes a key (case-insensitive) or a numeric id; an all-digit value is always read as an id. `account list` skips archived accounts unless `--include-archived` is given. `--customer` and `--project` filter by key and can be combined. All read commands take the global `--json` and `--quiet`; reading needs the Tempo "Browse Accounts" permission only.
