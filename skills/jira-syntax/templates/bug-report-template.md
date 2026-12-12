@@ -133,7 +133,7 @@ Suggested fix: Add null check before calling {{reset()}} method.
 
 ```bash
 # Create the bug report using the script
-uv run scripts/workflow/jira-create.py issue PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/../jira-communication/scripts/workflow/jira-create.py" issue PROJ \
   "Login button unresponsive after failed authentication" \
   --type Bug \
   --priority High \
@@ -141,7 +141,7 @@ uv run scripts/workflow/jira-create.py issue PROJ \
   --description-file bug-description.txt
 
 # Or with inline description (short version)
-uv run scripts/workflow/jira-create.py issue PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/../jira-communication/scripts/workflow/jira-create.py" issue PROJ \
   "Login button unresponsive after failed authentication" \
   --type Bug \
   --priority High

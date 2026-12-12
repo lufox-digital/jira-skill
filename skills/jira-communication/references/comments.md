@@ -11,10 +11,10 @@ Load this reference whenever the user wants to edit or delete an existing commen
 
 ```bash
 # Pretty list (most recent last)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" list PROJ-123
 
 # JSON list — use this to harvest comment IDs for edit/delete
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py --json list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" --json list PROJ-123
 ```
 
 The JSON output has a top-level `comments` array; each entry has `id`, `author.displayName`, `body`, and `updated`.
@@ -23,7 +23,7 @@ The JSON output has a top-level `comments` array; each entry has `id`, `author.d
 
 ```bash
 # The whole history, paginated for you
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py list PROJ-123 --limit 0
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" list PROJ-123 --limit 0
 ```
 
 Ten is the right default for grabbing a recent comment ID. It is the wrong default for answering a question about what a ticket says, and the difference is invisible in the answer: a busy ticket carries its decisions in the middle of its history, and the last ten comments are the part that agreed with you. When the read informs a claim — a QA verdict, a status report, "nobody mentioned X" — use `--limit 0`.
@@ -38,10 +38,10 @@ Use the tool's own knobs instead, which cut where the data says to cut rather th
 
 ```bash
 # Shorten every body to N characters, keeping all comments and their metadata
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py list PROJ-123 --limit 0 --truncate 200
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" list PROJ-123 --limit 0 --truncate 200
 
 # Or select deliberately, in a structured way
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py --json list PROJ-123 --limit 0 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" --json list PROJ-123 --limit 0 \
   | jq -r '.[] | select(.author.name == "someone") | .body'
 ```
 
@@ -52,7 +52,7 @@ For a body too large to read in one go, write it to a file and read windows of i
 `add --visibility role:<project role>` (or `group:<group>`) posts a comment only that project role or group can read — for internal findings on a ticket the customer also reads:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py add PROJ-123 - --visibility role:Developers < finding.txt
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" add PROJ-123 - --visibility role:Developers < finding.txt
 ```
 
 Before posting, check who will be able to read it. Measured on Jira Server 9.12.3:
@@ -70,7 +70,7 @@ Say so explicitly if you pick a different role or group than the one you were as
 ```bash
 # Full replacement of the body — edits preserve created timestamp, update the "updated" timestamp
 # (issue key, comment ID and text are positional arguments)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py edit PROJ-123 594276 "Corrected text"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" edit PROJ-123 594276 "Corrected text"
 ```
 
 Jira appends an "edited" marker in the UI automatically.
@@ -79,10 +79,10 @@ Jira appends an "edited" marker in the UI automatically.
 
 ```bash
 # Preview
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py delete PROJ-123 594276 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" delete PROJ-123 594276 --dry-run
 
 # Real delete
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py delete PROJ-123 594276
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" delete PROJ-123 594276
 ```
 
 Non-interactive: no confirmation prompt, no stdin — `--dry-run` is the preview, the real call deletes on the spot (no `echo y |` needed). Deleting someone else's comment requires the Delete All Comments permission.
@@ -92,17 +92,17 @@ Non-interactive: no confirmation prompt, no stdin — `--dry-run` is the preview
 `jira-comment.py add` takes the body as a positional argument. Pass `-` to read the body from stdin, which pairs naturally with a HEREDOC or a file:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py add PROJ-123 - <<'EOF'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" add PROJ-123 - <<'EOF'
 h3. Progress
 
 Deployed to staging, see https://staging.example.com/.
 EOF
 
 # Or from a file
-cat comment.txt | uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py add PROJ-123 -
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" add PROJ-123 - < comment.txt
 
 # Preview first: prints the body as it would be posted, posts nothing
-cat comment.txt | uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py add PROJ-123 - --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-comment.py" add PROJ-123 - --dry-run < comment.txt
 ```
 
 `-` works the same for `--comment` on `jira-transition.py do` and `path` and on `jira-worklog.py add`. A `-` there used to be posted as a one-character comment.

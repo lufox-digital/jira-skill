@@ -220,7 +220,7 @@ h4. Phase 3 - Full Release (Week 5+)
 
 ```bash
 # Create the feature request using the script
-uv run scripts/workflow/jira-create.py issue PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/../jira-communication/scripts/workflow/jira-create.py" issue PROJ \
   "Bulk export functionality for multiple projects" \
   --type Story \
   --priority High \
@@ -228,7 +228,7 @@ uv run scripts/workflow/jira-create.py issue PROJ \
   --description-file feature-description.txt
 
 # Or with inline description (short version)
-uv run scripts/workflow/jira-create.py issue PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/../jira-communication/scripts/workflow/jira-create.py" issue PROJ \
   "Bulk export functionality for multiple projects" \
   --type Story \
   --priority High

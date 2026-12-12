@@ -11,29 +11,29 @@ Load this reference whenever the user wants to list sprints, list boards, move i
 
 ```bash
 # All boards visible to the authenticated user
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py list
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" list
 
 # Filter by project
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py list --project PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" list --project PROJ
 
 # Show only Scrum or Kanban
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py list --type scrum
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" list --type scrum
 ```
 
 ## Sprints
 
 ```bash
 # Sprints for a specific board (positional BOARD_ID)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py list 119
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py" list 119
 
 # Filter by state
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py list 119 --state active
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py" list 119 --state active
 
 # The single currently-active sprint for a board
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py current 119
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py" current 119
 
 # Issues in a sprint (positional SPRINT_ID)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py issues 916
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-sprint.py" issues 916
 ```
 
 ## Assigning an issue to a sprint
@@ -42,7 +42,7 @@ The Sprint custom field takes the sprint's integer ID (not its name). Resolve th
 
 ```bash
 # Substitute the real custom-field id from `jira-fields.py search "sprint"`
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"customfield_SPRINT": 916}'
 ```
 

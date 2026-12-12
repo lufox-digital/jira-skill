@@ -28,21 +28,21 @@ Created: IOS-18 causes NRS-878 (link-type: Cause)
 
 ```bash
 # Create — see the direction rule above. TO is the active actor.
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create PROJ-123 PROJ-456 --type Blocks
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create PROJ-123 PROJ-456 --type Blocks
 # → "PROJ-456 blocks PROJ-123"
 
 # Equivalent named form (recommended for clarity):
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create \
     --source PROJ-456 --target PROJ-123 --type Blocks
 
 # Preview without writing — also prints the resolved sentence
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create PROJ-123 PROJ-456 --type Blocks --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create PROJ-123 PROJ-456 --type Blocks --dry-run
 
 # List — shows inward and outward links together
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" list PROJ-123
 
 # Delete by link ID (from `jira-link.py --json list <ISSUE-KEY>`)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py delete PROJ-123 --id 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" delete PROJ-123 --id 10042
 ```
 
 **Link type naming:** the canonical name (as displayed by Jira and stored in the link object) varies per instance — confirm yours via `jira-link.py list-types` or `jira-fields.py search "link"`. The `--type` argument matches case-insensitively against the canonical name (`blocks`, `Blocks`, `BLOCKS` all resolve to the same type); on a name miss it falls back to the outward/inward verbs and then to a unique substring across name + verbs, so Cloud-style names resolve on Server/DC too (`Relates` → `Relation` via the `relates to` verb, `blocks` → `Blockade`). An ambiguous or non-existent input still fails, listing the candidates.
@@ -69,7 +69,7 @@ Each example shows the call, the resulting natural-language sentence, and what e
 ### 1. Blocker (infrastructure blocks a frontend ticket)
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create FRONTEND-12 INFRA-99 --type Blockade
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create FRONTEND-12 INFRA-99 --type Blockade
 # Created: INFRA-99 blocks FRONTEND-12 (link-type: Blockade)
 ```
 
@@ -81,7 +81,7 @@ After creation:
 ### 2. Root cause (root issue causes the observed effect)
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create EFFECT-1 ROOT-2 --type Cause
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create EFFECT-1 ROOT-2 --type Cause
 # Created: ROOT-2 causes EFFECT-1 (link-type: Cause)
 ```
 
@@ -93,7 +93,7 @@ After creation:
 ### 3. Side effect (a change affects an unrelated component)
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py create AFFECTED-3 CHANGE-4 --type "Side effect"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" create AFFECTED-3 CHANGE-4 --type "Side effect"
 # Created: CHANGE-4 affects AFFECTED-3 (link-type: Side effect)
 ```
 
@@ -115,20 +115,20 @@ IOS-18,NRT-4388,Deploy
 IOS-18,NRS-3106,Side effect
 
 # Preview every row's resolved sentence (no API calls)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-create \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-create \
     --from-csv links.csv --dry-run
 
 # Run for real, halting on first failure
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-create \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-create \
     --from-csv links.csv
 
 # Skip rows where a same-type link between FROM and TO already exists
 # (Jira Server is NOT idempotent on link creation — duplicates are possible)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-create \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-create \
     --from-csv links.csv --skip-existing
 
 # Keep going past failures (records, doesn't abort)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-create \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-create \
     --from-csv links.csv --continue-on-error
 ```
 
@@ -138,11 +138,11 @@ The CSV `from`, `to`, `type` columns map to `create FROM TO --type X` exactly �
 
 ```bash
 # By comma-separated IDs
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-delete \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-delete \
     --ids 10042,10043,10044 --dry-run
 
 # From a file (one ID per line)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py bulk-delete \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" bulk-delete \
     --ids-file ids.txt
 ```
 
@@ -152,12 +152,12 @@ Get the IDs from `jira-link --json list <ISSUE-KEY>` first.
 
 ```bash
 # Preview: shows current sentence and inverted sentence
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py invert \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" invert \
     --id 10042 --dry-run
 # Would invert: ROOT-2 causes EFFECT-1 → EFFECT-1 causes ROOT-2
 
 # Commit the inversion (deletes original, creates swapped)
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py invert --id 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-link.py" invert --id 10042
 ```
 
 Destructive — the original link is **deleted** before the inverted one is created. If the create fails, the script attempts to recreate the original. If both calls fail, you'll get an `INCONSISTENT STATE` error pointing at the link ID — fix it in the Jira UI.
@@ -168,14 +168,14 @@ This is the one-shot fix when `--dry-run` shows you a backwards sentence after a
 
 ```bash
 # Create a web link
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py add PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py" add PROJ-123 \
     --url "https://example.com/design-doc" --title "Design doc"
 
 # List
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py" list PROJ-123
 
 # Delete by ID
-uv run ${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py delete PROJ-123 --id 42
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/utility/jira-weblink.py" delete PROJ-123 --id 42
 ```
 
 Web links are scoped per issue; the same URL on two issues is two independent web links.

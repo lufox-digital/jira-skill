@@ -11,45 +11,45 @@ Load this reference whenever the user asks about fix/affects versions, releases,
 
 ```bash
 # Default: unreleased versions in the project's native sequence (server order)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py list PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" list PROJ
 
 # Filter by status (released | unreleased | archived | all)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py list PROJ --status released
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" list PROJ --status released
 
 # Paginated search with free-text query and explicit ordering
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py list PROJ \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" list PROJ \
     --status unreleased --query "1.4" --order-by releaseDate
 
 # Machine-readable outputs
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py --json list PROJ
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py --quiet list PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" --json list PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" --quiet list PROJ
 ```
 
 ## Get
 
 ```bash
 # By numeric ID
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py get 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" get 10042
 
 # By name (requires --project to disambiguate)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py get "1.4.0" --project PROJ
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" get "1.4.0" --project PROJ
 
 # With fixed / affected / unresolved counts merged in
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py get 10042 --counts
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" get 10042 --counts
 ```
 
 ## Create
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py create PROJ "1.4.0" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" create PROJ "1.4.0" \
     --release-date 2026-05-31 --description "Q2 2026 release"
 
 # Full form with a start date and explicit released/archived flags
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py create PROJ "1.5.0" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" create PROJ "1.5.0" \
     --start-date 2026-06-01 --release-date 2026-06-30 --released --archived
 
 # Preview the composed payload without hitting the API
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py create PROJ "1.4.0" \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" create PROJ "1.4.0" \
     --release-date 2026-05-31 --dry-run
 ```
 
@@ -57,34 +57,34 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py create PROJ "1.4.0" 
 
 ```bash
 # Any subset of fields; internally GET → merge → PUT to protect omitted fields
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py update 10042 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" update 10042 \
     --description "Q2 2026 release (postponed)" --release-date 2026-06-07
 
 # Renaming
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py update 10042 --name "1.4.0-rc2"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" update 10042 --name "1.4.0-rc2"
 
 # Preview merged payload
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py update 10042 --name "1.4.0-rc2" --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" update 10042 --name "1.4.0-rc2" --dry-run
 ```
 
 ## Release / unrelease
 
 ```bash
 # Mark released with a specific date
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py release 10042 --release-date 2026-05-31
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" release 10042 --release-date 2026-05-31
 
 # Omit --release-date to default to today
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py release 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" release 10042
 
 # Roll back: sets released=false and explicitly clears releaseDate (null in payload)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py unrelease 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" unrelease 10042
 ```
 
 ## Archive / unarchive
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py archive 10039
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py unarchive 10039
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" archive 10039
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" unarchive 10039
 ```
 
 ## Move
@@ -92,34 +92,34 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py unarchive 10039
 ```bash
 # After another version (IDs must be numeric; the script builds the
 # `self` URL client-side from the configured Jira base URL before POSTing)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py move 10045 --after 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" move 10045 --after 10042
 
 # Relative position: First | Last | Earlier | Later
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py move 10042 --position First
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" move 10042 --position First
 ```
 
 ## Merge
 
 ```bash
 # Preview: fetches relatedIssueCounts on the source and prints what would move
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py merge 10050 INTO 10042 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" merge 10050 INTO 10042 --dry-run
 
 # Execute: reassigns fixVersions/versions references, then deletes the source
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py merge 10050 INTO 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" merge 10050 INTO 10042
 ```
 
 ## Delete
 
 ```bash
 # Safe: reassign fix-version refs to another version before deleting
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py delete 10050 --move-fix-to 10042
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" delete 10050 --move-fix-to 10042
 
 # Reassign both fix and affects references
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py delete 10050 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" delete 10050 \
     --move-fix-to 10042 --move-affected-to 10042
 
 # Preview (shows orphan counts when no --move-*-to is provided)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py delete 10050 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-version.py" delete 10050 --dry-run
 ```
 
 ## Gotchas

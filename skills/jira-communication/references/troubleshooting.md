@@ -11,7 +11,7 @@ Load this reference whenever any script returns a non-zero exit code related to 
 
 Always start with:
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-validate.py --verbose
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-validate.py" --verbose
 ```
 
 ### Exit Codes
@@ -74,13 +74,13 @@ export JIRA_PERSONAL_TOKEN=your-personal-access-token
 
 ```bash
 # Wrong — merged streams put uv's install notice on jq's stdin
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py --json list --project PROJ 2>&1 | jq -c '.[]'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" --json list --project PROJ 2>&1 | jq -c '.[]'
 
 # Correct — leave stderr on the terminal
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py --json list --project PROJ | jq -c '.[]'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" --json list --project PROJ | jq -c '.[]'
 
 # Correct — merged output is unavoidable, so drop the notice
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py --json list --project PROJ 2>&1 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-board.py" --json list --project PROJ 2>&1 \
   | grep -v '^Installed' | jq -c '.[]'
 ```
 
@@ -101,8 +101,8 @@ A script's first invocation warms **its own** environment, so later calls to *th
 The configured Jira site moved to a new host name. The scripts already use the new host, so the command works; the notice appears once per run until the configuration changes. Rewrite `~/.env.jira` and `~/.jira/profiles.json` in place (each file is backed up first as `<file>.bak-<UTC time>` with the same permissions; only the URL changes, tokens stay valid):
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-setup.py --fix-jira-url --dry-run   # which files would change
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-setup.py --fix-jira-url
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-setup.py" --fix-jira-url --dry-run   # which files would change
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-setup.py" --fix-jira-url
 ```
 
 A symlinked file is edited at its target, and the backup (which holds the token) lands next to the target, for example inside a dotfiles repository; delete it there once the new URL works. A `JIRA_URL` exported in the shell or in another file is not rewritten; change it there. Old links on the previous host (browse links, attachment URLs) keep working with the skill.
@@ -145,10 +145,10 @@ A symlinked file is edited at its target, and the backup (which holds the token)
 **Fix**: Move flags before subcommand:
 ```bash
 # Wrong
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py get PROJ-123 --json
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" get PROJ-123 --json
 
 # Correct
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py --json get PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" --json get PROJ-123
 ```
 
 ### "Cannot index array with string" (`--json` payload shape)
@@ -170,10 +170,10 @@ Shapes across the scripts (verify with `| jq -r 'type'` rather than assuming):
 
 ```bash
 # Wrong — exits 5 with: Cannot index array with string "issues"
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query "project = OPS" | jq -r '.issues[].key'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query "project = OPS" | jq -r '.issues[].key'
 
 # Correct
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query "project = OPS" | jq -r '.[].key'
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query "project = OPS" | jq -r '.[].key'
 ```
 
 Confirm any shape you are unsure of with `… --json <cmd> | jq -r 'type'` before building the pipeline on top of it.
@@ -185,12 +185,12 @@ Confirm any shape you are unsure of with `… --json <cmd> | jq -r 'type'` befor
 **Fix**: Put query flags after the `query` subcommand:
 ```bash
 # Wrong — -f before the `query` subcommand → "Error: No such option: -f" (exit 2)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json -f key,status query "project = OPS"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json -f key,status query "project = OPS"
 
 # Correct — global flags before `query`; query flags after `query`,
 # either before or after the JQL both work
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query "project = OPS" -f key,status -n 500
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query -f key,status -n 500 "project = OPS"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query "project = OPS" -f key,status -n 500
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py" --json query -f key,status -n 500 "project = OPS"
 ```
 
 ### "Transition 'X' not available"
@@ -199,8 +199,8 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-search.py --json query -f key,statu
 
 **Fix**: list what the issue actually offers, then pass the ID from the leftmost column:
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py list PROJ-123
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py do PROJ-123 311
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" list PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py" do PROJ-123 311
 ```
 
 ### "Transition 'X' is ambiguous"
@@ -238,7 +238,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-transition.py do PROJ-123 311
 
 Add `--debug` for full stack traces:
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py --debug get PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" --debug get PROJ-123
 ```
 
 ## Auth Mode Detection

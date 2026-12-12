@@ -12,11 +12,11 @@ Load this reference whenever the user wants to set `--fields-json`, set a custom
 For a plain description rewrite, use the typed flag — it avoids JSON-escaping the body:
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --description "Rewritten description"
 
 # Pipe a longer body from a file
-cat body.txt | uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 --description -
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --description - < body.txt
 ```
 
 The body is Jira wiki markup (see the `jira-syntax` skill).
@@ -30,11 +30,11 @@ via `--fields-json`:
 
 ```bash
 # Unassign (back to the team queue)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"assignee": null}'
 
 # Clear a due date and a custom user-picker field in one call
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"duedate": null, "customfield_12608": null}'
 ```
 
@@ -49,11 +49,11 @@ screen. Assignee on a transition-only screen needs the dedicated
 
 ```bash
 # Custom fields (Sprint ID as integer, Epic Link as issue key)
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"customfield_SPRINT": 916, "customfield_EPIC": "PROJ-1940"}'
 
 # Combine with typed flags — `--fields-json` wins on conflict
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --priority Critical \
     --fields-json '{"labels": ["review", "urgent"]}'
 ```
@@ -70,7 +70,7 @@ Look up custom field IDs with `jira-fields.py` — see `fields-and-users.md`.
 
 ```bash
 jq -Rs --arg fid "customfield_11488" '{($fid): .}' body.txt > payload.json
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 --fields-json "$(cat payload.json)"
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --fields-json "$(cat payload.json)"
 ```
 
 `jq -Rs` reads the file as one raw string, preserving newlines, and `--arg fid` keeps the field ID out of the JSON body — no manual quote/newline escaping.
@@ -90,7 +90,7 @@ Every array-valued field — `labels`, `fixVersions`, `versions` (Affects Versio
 Each `--add-label` / `--remove-label` may be repeated and may contain comma-separated values. Matching for removals is **case-insensitive**, and additions **dedupe case-insensitively** while preserving the casing already stored in Jira when possible.
 
 ```bash
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
   --add-label backend --add-label urgent,frontend --remove-label stale
 ```
 
@@ -100,16 +100,16 @@ These have **no** `--add-*` / `--remove-*` equivalent; they are only reachable t
 
 ```bash
 # Wrong — clobbers every fix version already on the issue, silently and with ✓ exit 0
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"fixVersions": [{"id": "10123"}]}'
 
 # Correct — read the current ids first
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py --json get PROJ-123 --fields fixVersions \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" --json get PROJ-123 --fields fixVersions \
   | jq -r '.fields.fixVersions[].id'
 # → 10098
 
 # …then send the union
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"fixVersions": [{"id": "10098"}, {"id": "10123"}]}'
 ```
 
@@ -123,7 +123,7 @@ The failure is silent — the call reports `✓` because the write succeeded; on
 
 ```bash
 # Cloud (accountId) or Server/DC (name) — both go through --fields-json
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py update PROJ-123 \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
     --fields-json '{"reporter": {"name": "jane.doe"}}'
 ```
 
@@ -133,13 +133,13 @@ On Jira Cloud, use `{"reporter": {"accountId": "..."}}` instead. The create-time
 
 ```bash
 # Always preview first
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py delete PROJ-123 --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" delete PROJ-123 --dry-run
 
 # Real delete
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py delete PROJ-123
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" delete PROJ-123
 
 # Parent with sub-tasks — the API rejects it unless you opt in
-uv run ${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py delete PROJ-100 --delete-subtasks
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" delete PROJ-100 --delete-subtasks
 ```
 
 `--delete-subtasks` cascades the delete. The script refuses without it when sub-tasks exist.
@@ -154,10 +154,10 @@ Within the **same** project, `jira-move.py` can change issue type:
 
 ```bash
 # Preview a same-project type change
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-move.py issue PROJ-100 PROJ --issue-type Task --dry-run
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-move.py" issue PROJ-100 PROJ --issue-type Task --dry-run
 
 # Execute the type change (issue key stays the same)
-uv run ${CLAUDE_SKILL_DIR}/scripts/workflow/jira-move.py issue PROJ-100 PROJ --issue-type Task
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/workflow/jira-move.py" issue PROJ-100 PROJ --issue-type Task
 ```
 
 A type change with `jira-move.py` works between two standard types (or two sub-task types), and only when both types run the **same workflow**. The REST edit changes the type without migrating the issue's workflow, so an issue switched to a type with another workflow keeps the old one while the scheme names the new one; when the new workflow lacks the current status, Jira's own Move then refuses the issue (*"incorrectly associated with the status"*) and add-ons that look up the workflow step fail on every view.
