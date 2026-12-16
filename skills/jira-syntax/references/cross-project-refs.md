@@ -20,9 +20,9 @@ The same prefix characters (`!`, `#`, `@`) are what GitLab itself recognises for
 Wrap the cross-project text inside the standard Jira link syntax `[text|url]`:
 
 ```
-[jira/jira!25|https://git.netresearch.de/jira/jira/-/merge_requests/25]
-[jira/jira@v9.12.3-2|https://git.netresearch.de/jira/jira/-/tags/v9.12.3-2]
-[jira/jira#42|https://git.netresearch.de/jira/jira/-/issues/42]
+[jira/jira!25|https://git.example.com/jira/jira/-/merge_requests/25]
+[jira/jira@v9.12.3-2|https://git.example.com/jira/jira/-/tags/v9.12.3-2]
+[jira/jira#42|https://git.example.com/jira/jira/-/issues/42]
 ```
 
 ## Why not just `!25`?
