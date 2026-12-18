@@ -1,1 +1,0 @@
-- `jira-syntax` cross-project references: the link examples use the host `git.example.com` under the reserved domain `example.com`.
