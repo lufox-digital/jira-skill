@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.4] - 2026-12-18
+
+### Changed
+
+- For contributors: `.envrc` runs `pre-commit install` for the hooks of `.pre-commit-config.yaml` instead of pointing `core.hooksPath` at `Build/hooks`. When `pre-commit` is available, it first removes a `core.hooksPath` of `Build/hooks` left by earlier versions; a failed install prints the message of `pre-commit`. The `Build/hooks/pre-push` version check is gone: the release workflow stops before it builds or publishes anything when the tag differs from `.claude-plugin/plugin.json`.
+- `jira-syntax` cross-project references: the link examples use the host `git.example.com` under the reserved domain `example.com`.
+
 ## [5.4.3] - 2026-12-12
 
 ### Fixed
@@ -1116,7 +1123,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.3...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.4...HEAD
+[5.4.4]: https://github.com/netresearch/jira-skill/compare/v5.4.3...v5.4.4
 [5.4.3]: https://github.com/netresearch/jira-skill/compare/v5.4.2...v5.4.3
 [5.4.2]: https://github.com/netresearch/jira-skill/compare/v5.4.1...v5.4.2
 [5.4.1]: https://github.com/netresearch/jira-skill/compare/v5.4.0...v5.4.1
