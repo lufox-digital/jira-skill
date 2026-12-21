@@ -21,6 +21,19 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 
 The body is Jira wiki markup (see the `jira-syntax` skill).
 
+**Editing a description read back from Jira.** Jira Server/DC can return the description with CRLF (`\r\n`) line endings. Do not pass such a text back inline (`--description "<text>"` or `"$(cat body.txt)"`): the carriage returns reach Jira unchanged, and an agent harness may refuse the command for containing control characters. Pipe it through stdin instead; `--description -` translates `\r\n` to `\n`. Do not switch to `--fields-json '{"description": …}'` either, which skips the wiki-markup checks of `--description`.
+
+```bash
+set -o pipefail
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" --json get PROJ-123 --fields description \
+  | jq -r '.fields.description // empty' > body.txt
+# edit body.txt (empty: the issue has no description yet), then
+[ -s body.txt ] || { echo "body.txt is empty, not updating" >&2; exit 1; }
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 --description - < body.txt
+```
+
+The guard matters: `update --description -` accepts empty stdin and clears the description, so a failed `get` must not lead to an update.
+
 ## Clearing a field
 
 Typed flags cannot clear a field — `--assignee ""` contributes nothing and the

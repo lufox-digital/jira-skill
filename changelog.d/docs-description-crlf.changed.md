@@ -1,0 +1,1 @@
+- `jira-communication` issue-editing reference: a description read back from Jira Server/DC can carry CRLF line endings; edit it in a file and pass it back with `--description -`, which translates them to LF, instead of inline or through `--fields-json`.
