@@ -1,0 +1,1 @@
+- `jira-worklog.py add` accepts a duration without spaces between its units: `2h45m` is sent as `2h 45m`, the form Jira Server takes. The worklog reference shows the spaced form. (#352)

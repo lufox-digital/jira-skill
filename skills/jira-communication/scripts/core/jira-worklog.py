@@ -41,6 +41,10 @@ _TZ_SUFFIX_RE = re.compile(r"(?:(?P<utc>[Zz])|(?P<sign>[+-])(?P<hh>[01]\d|2[0-3]
 # Date and time to the second, with an optional fractional part of any length.
 _DATE_TIME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?$")
 
+# A duration made of Jira's units alone, and the seam between two of its parts.
+_DURATION_RE = re.compile(r"(?:\d+(?:[.,]\d+)?[wdhms]\s*)+", re.IGNORECASE)
+_UNIT_SEAM_RE = re.compile(r"(?<=[wdhms])(?=\d)", re.IGNORECASE)
+
 
 def _local_offset_at(naive: datetime) -> str:
     """The compact local UTC offset **for that wall-clock instant**.
@@ -142,7 +146,7 @@ def cli(ctx, output_json: bool, quiet: bool, env_file: str | None, profile: str 
     Add and list time tracking entries for Jira issues.
 
     TIME_SPENT format examples: '2h', '2h 30m', '1d', '30m'
-    (passed directly to Jira API - see D10)
+    (Jira validates the value - see D10; '2h30m' is sent as '2h 30m')
     """
     ctx.ensure_object(dict)
     ctx.obj["json"] = output_json
@@ -157,9 +161,20 @@ def cli(ctx, output_json: bool, quiet: bool, env_file: str | None, profile: str 
     ctx.obj["profile"] = profile
 
 
+def separate_duration_units(duration: str) -> str:
+    """Put a space between the units of a duration: ``2h45m`` becomes ``2h 45m``.
+
+    Jira Server refuses the form without spaces. Anything that is not a plain
+    sequence of numbers and units is returned as typed, so Jira judges it.
+    """
+    if not _DURATION_RE.fullmatch(duration):
+        return duration
+    return _UNIT_SEAM_RE.sub(" ", duration)
+
+
 def _build_worklog_data(time_spent: str, comment: str | None, started: str | None) -> dict:
     """The JSON body for issue_add_json_worklog, also what a --dry-run prints."""
-    worklog_data = {"timeSpent": time_spent}
+    worklog_data = {"timeSpent": separate_duration_units(time_spent)}
     if comment:
         worklog_data["comment"] = comment
     if started:
@@ -263,7 +278,7 @@ def add(
         elif ctx.obj["json"]:
             format_output(with_ticket_state(ctx.obj["client"], issue_key, result, ctx_obj=ctx.obj), as_json=True)
         else:
-            success(f"Added worklog to {issue_key}: {time_spent}")
+            success(f"Added worklog to {issue_key}: {worklog_data['timeSpent']}")
             if comment:
                 print(f"  Comment: {comment}")
             print(f"  Worklog ID: {result.get('id', 'N/A')}")

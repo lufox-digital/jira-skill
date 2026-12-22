@@ -270,7 +270,7 @@ Examples:
   jira-worklog add PROJ-123 "2h 30m" --comment "Code review"
   jira-worklog list PROJ-123
 
-Note: TIME_SPENT is passed directly to Jira API (e.g., "2h 30m")
+Note: Jira validates TIME_SPENT (e.g., "2h 30m"); units typed without spaces ("2h30m") are sent separated
 ```
 
 **jira-issue.py** (485 + 210 = 695 uses)
@@ -572,7 +572,7 @@ skills/
 | D7 | 2025-11-25 | Validation script checks uvx/uv installation | Pre-flight validation must verify all runtime dependencies |
 | D8 | 2025-11-25 | Prefer actionable error messages over exit codes | Better UX with suggestions for resolution |
 | D9 | 2025-11-25 | Jira Server/DC is testing priority (Cloud also supported) | Server/DC is primary use case |
-| D10 | 2025-11-25 | Time format passed directly to Jira API | Let Jira handle validation; document "2h 30m" as example |
+| D10 | 2025-11-25 | Time format passed directly to Jira API; missing spaces between units are inserted | Let Jira handle validation; document "2h 30m" as example |
 
 ### D1: Shared Library Architecture
 

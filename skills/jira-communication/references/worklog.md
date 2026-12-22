@@ -20,13 +20,13 @@ The team convention belongs in an `AGENTS.md` or a team runbook, not in this ski
 PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" add PROJ-123 2h --comment "Work done"
 
 # Explicit start time
-PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" add PROJ-123 1h30m \
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-worklog.py" add PROJ-123 "1h 30m" \
     --started "2026-04-20T14:00:00" --comment "Research session"
 ```
 
-Time strings accept `Nw Nd Nh Nm Ns` combinations (Jira semantics, 8h workday).
+Time strings accept `Nw Nd Nh Nm Ns` combinations, separated by spaces (Jira semantics, 8h workday). Jira Server refuses `1h30m`; `add` inserts the missing spaces, a direct REST call has to send them.
 
-`--dry-run` prints the entry as it would be added, with its start time and the comment after the markup escape and lint, and adds nothing. It skips the render call and the mention lookup, so an unknown `[~username]` only surfaces on the real run. The time spent is passed on as given; `--started` is converted to Jira's timestamp format where it is recognised and otherwise passed on unchanged. Neither is validated, so a malformed value such as `2x` previews cleanly and is refused by Jira only on the real run.
+`--dry-run` prints the entry as it would be added, with its start time and the comment after the markup escape and lint, and adds nothing. It skips the render call and the mention lookup, so an unknown `[~username]` only surfaces on the real run. The time spent gets the missing spaces between its units and is otherwise passed on as given; `--started` is converted to Jira's timestamp format where it is recognised and otherwise passed on unchanged. Neither is validated, so a malformed value such as `2x` previews cleanly and is refused by Jira only on the real run.
 
 ## `jira-worklog.py delete` — undo a booking
 
