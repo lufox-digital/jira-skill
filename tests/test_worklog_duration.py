@@ -9,7 +9,8 @@ from click.testing import CliRunner
 
 _SCRIPT = Path(__file__).resolve().parent.parent / "skills/jira-communication/scripts/core/jira-worklog.py"
 _spec = importlib.util.spec_from_file_location("jira_worklog_duration", _SCRIPT)
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 worklog = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(worklog)
 
