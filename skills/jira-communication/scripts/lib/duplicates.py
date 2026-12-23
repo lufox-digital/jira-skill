@@ -16,6 +16,8 @@ reads; the caller decides what to print and never blocks the create on it.
 import re
 from contextlib import contextmanager
 
+from urllib3.util.retry import Retry
+
 from lib.client import LazyJiraClient
 from lib.jql import jql_escape
 
@@ -30,9 +32,9 @@ MAX_TERMS = 10
 # One shared word is noise: a product or domain name occurs in many issues.
 MIN_SHARED = 2
 MIN_LENGTH = 4
-# Seconds per request for this search. The client's usual 30 seconds with three
-# retries can keep a create waiting for two minutes, longer than a caller may
-# wait, and the issue would never be created.
+# Seconds for a request of this search, sent once. The client's usual 30 seconds,
+# three retries and a server's Retry-After can keep a create waiting for minutes,
+# longer than a caller may wait, and the issue would never be created.
 TIMEOUT = 10
 
 
@@ -131,16 +133,25 @@ def rank_hits(terms: list[str], issues: list, limit: int = SHOWN) -> list[dict]:
 
 
 @contextmanager
-def _short_timeout(client):
-    """Limit each request of the search to TIMEOUT seconds and restore the client afterwards."""
+def _short_request(client):
+    """Send each request of the search once, for at most TIMEOUT seconds, then restore the client."""
     if isinstance(client, LazyJiraClient):
         client = client._ensure_client()
-    before = client.timeout
+    adapters = list(client._session.adapters.values())
+    policies = [adapter.max_retries for adapter in adapters]
+    timeout, retry_with_header = client.timeout, getattr(client, "retry_with_header", True)
     client.timeout = TIMEOUT
+    # The library repeats a request itself when the answer has a Retry-After.
+    client.retry_with_header = False
+    for adapter in adapters:
+        adapter.max_retries = Retry(0, read=False)
     try:
         yield
     finally:
-        client.timeout = before
+        client.timeout = timeout
+        client.retry_with_header = retry_with_header
+        for adapter, policy in zip(adapters, policies, strict=True):
+            adapter.max_retries = policy
 
 
 def find_possible_duplicates(client, summary: str, parent: str | None = None) -> tuple[list[dict], bool]:
@@ -154,7 +165,7 @@ def find_possible_duplicates(client, summary: str, parent: str | None = None) ->
     terms = extract_terms(summary)
     if not terms:
         raise NoSearchTermsError("the summary has no distinctive word")
-    with _short_timeout(client):
+    with _short_request(client):
         result = client.jql(build_jql(terms), fields=["summary", "status", "created", "parent"], limit=FETCHED)
     issues = result.get("issues") if isinstance(result, dict) else None
     if not isinstance(issues, list):

@@ -225,7 +225,7 @@ def issue(
             sys.exit(1)
         fields.update(extra_fields)
 
-    duplicates = None if no_duplicate_check else _duplicate_check(client, fields["summary"], ctx.obj, parent)
+    duplicates = None if no_duplicate_check else _duplicate_check(client, fields, ctx.obj)
 
     # Dry run
     if dry_run:
@@ -531,8 +531,8 @@ def project(
         sys.exit(1)
 
 
-def _duplicate_check(client, summary: str, ctx_obj: dict, parent: str | None = None) -> dict | None:
-    """Search for possible duplicates of SUMMARY and print them to stderr.
+def _duplicate_check(client, fields: dict, ctx_obj: dict) -> dict | None:
+    """Search for possible duplicates of the issue in FIELDS and print them to stderr.
 
     Returns the fields for --json output: ``possible_duplicates`` is the list
     of hits (empty when the search found nothing) and
@@ -545,12 +545,13 @@ def _duplicate_check(client, summary: str, ctx_obj: dict, parent: str | None = N
     if ctx_obj.get("quiet"):
         return None
     try:
-        hits, truncated = find_possible_duplicates(client, summary, parent)
+        parent = (fields.get("parent") or {}).get("key")
+        hits, truncated = find_possible_duplicates(client, fields["summary"], parent)
+        lines = format_hits(hits, truncated)
     except Exception as e:
         # Exception, not RequestException: AuthenticationError is neither.
         warning(f"Duplicate check did not run, nobody searched for an existing issue: {type(e).__name__}: {e}")
         return {"possible_duplicates": None, "duplicate_check_error": type(e).__name__}
-    lines = format_hits(hits, truncated)
     if lines:
         print("\n".join(lines), file=sys.stderr)
     return {"possible_duplicates": hits, "possible_duplicates_truncated": truncated}

@@ -9,10 +9,13 @@ NEW_SUMMARY and EXISTING_SUMMARY describe the same failure in other words.
 import json
 
 import pytest
+import requests
 from conftest import load_script, make_mock_client, run_cli
 from lib import duplicates
 from lib.client import LazyJiraClient
 from lib.errors import AuthenticationError
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 _create_mod = load_script("jira-create", "workflow")
 
@@ -26,6 +29,7 @@ def _issue(key, summary, status="Open", created="2026-01-15T20:28:47.000+0000"):
 
 def _client(issues=None, jql_error=None):
     client = make_mock_client()
+    client._session.adapters = {}
     if jql_error is not None:
         client.jql.side_effect = jql_error
     else:
@@ -121,12 +125,31 @@ class TestJql:
         assert seen == [duplicates.TIMEOUT]
         assert client.timeout == 30
 
+    def test_search_does_not_retry_and_restores_the_policy(self):
+        session = requests.Session()
+        policy = Retry(total=3, status_forcelist=[429, 503])
+        session.mount("https://", HTTPAdapter(max_retries=policy))
+        client = _client([])
+        client._session = session
+        client.retry_with_header = True
+        seen = []
+
+        def jql(*_args, **_kwargs):
+            seen.append((session.get_adapter("https://jira.example.org").max_retries.total, client.retry_with_header))
+            return {"issues": []}
+
+        client.jql.side_effect = jql
+        duplicates.find_possible_duplicates(client, NEW_SUMMARY)
+        assert seen == [(0, False)]
+        assert client.retry_with_header is True
+        assert session.get_adapter("https://jira.example.org").max_retries is policy
+
     def test_short_timeout_reaches_the_client_behind_the_lazy_one(self):
         inner = _client([])
         inner.timeout = 30
         lazy = LazyJiraClient()
         object.__setattr__(lazy, "_client", inner)
-        with duplicates._short_timeout(lazy):
+        with duplicates._short_request(lazy):
             assert inner.timeout == duplicates.TIMEOUT
         assert inner.timeout == 30
 
@@ -189,8 +212,22 @@ class TestCreateCommand:
         sibling = _issue("PROJ-8", EXISTING_SUMMARY)
         sibling["fields"]["parent"] = {"key": "PROJ-1"}
         client = _client([_issue("PROJ-1", EXISTING_SUMMARY), sibling, _issue("OTHER-1", EXISTING_SUMMARY)])
-        data = _create_mod._duplicate_check(client, NEW_SUMMARY, {}, "proj-1")
+        data = _create_mod._duplicate_check(client, {"summary": NEW_SUMMARY, "parent": {"key": "proj-1"}}, {})
         assert [hit["key"] for hit in data["possible_duplicates"]] == ["OTHER-1"]
+
+    def test_the_parent_from_fields_json_is_the_one_left_out(self):
+        client = _client([_issue("PROJ-1", EXISTING_SUMMARY), _issue("PROJ-7", EXISTING_SUMMARY)])
+        result = _create(client, "--fields-json", json.dumps({"parent": {"key": "PROJ-7"}}))
+        assert result.exit_code == 0, result.output
+        assert "PROJ-1 [Open]" in result.stderr
+        assert "PROJ-7 [Open]" not in result.stderr
+
+    def test_a_malformed_hit_does_not_stop_the_create(self):
+        client = _client([_issue("OTHER-1", EXISTING_SUMMARY, created=123)])
+        result = _create(client)
+        assert result.exit_code == 0, result.output
+        assert "Duplicate check did not run" in result.stderr
+        client.create_issue.assert_called_once()
 
     def test_the_summary_from_fields_json_is_searched(self):
         client = _client([])
