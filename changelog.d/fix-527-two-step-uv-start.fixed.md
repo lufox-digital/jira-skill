@@ -1,0 +1,1 @@
+- The description round trip in the issue-editing reference finds Python and starts the script on one line, and each of its two lines stops the block when the lookup or the script fails.
