@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.5] - 2026-12-23
+
+### Changed
+
+- `jira-communication` issue-editing reference: a description read back from Jira Server/DC can carry CRLF line endings; edit it in a file and pass it back with `--description -`, which translates them to LF, instead of inline or through `--fields-json`. The documented command block stops when reading the issue fails or the file has no text, because an empty input clears the description.
+
+### Fixed
+
+- `jira-worklog.py add` accepts a duration without spaces between its units: `2h45m` is sent as `2h 45m`, the form Jira Server takes. The worklog reference shows the spaced form. (#352)
+
 ## [5.4.4] - 2026-12-18
 
 ### Changed
@@ -1123,7 +1133,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.4...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.5...HEAD
+[5.4.5]: https://github.com/netresearch/jira-skill/compare/v5.4.4...v5.4.5
 [5.4.4]: https://github.com/netresearch/jira-skill/compare/v5.4.3...v5.4.4
 [5.4.3]: https://github.com/netresearch/jira-skill/compare/v5.4.2...v5.4.3
 [5.4.2]: https://github.com/netresearch/jira-skill/compare/v5.4.1...v5.4.2
