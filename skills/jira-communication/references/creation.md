@@ -5,7 +5,31 @@
 
 ## When to load
 
-Load this reference whenever the user wants to create a sub-task (`--parent`), set a custom reporter, attach components, or pass custom-field values on create via `--fields-json`, and for admin-scope work: creating a project (`jira-create.py project`) or looking up, creating and linking Tempo customers and accounts (`tempo-account.py`).
+Load this reference whenever the user wants to create a sub-task (`--parent`), set a custom reporter, attach components, or pass custom-field values on create via `--fields-json`, when the duplicate list printed before a create needs explaining, and for admin-scope work: creating a project (`jira-create.py project`) or looking up, creating and linking Tempo customers and accounts (`tempo-account.py`).
+
+## Duplicate check before create
+
+Before `jira-create.py issue` creates anything, and also under `--dry-run`, it searches every project for issues that may already describe the same thing:
+
+```text
+created >= -14d AND statusCategory != Done AND (text ~ "google" OR text ~ "shop" OR …) ORDER BY created DESC
+```
+
+The terms are the summary's words of four or more characters, lowercased, without English and German stop words and without pure numbers, at most ten. A token such as `redirect_uri_mismatch` stays whole; `shop.example.org` becomes `shop` and `example`. The search fetches the newest 200 matches and shows, on stderr, the five whose summaries share the most terms, newest first on a tie. A match that shares only one term is not shown, unless the summary has only one term. With `--parent`, the parent and its other sub-tasks are not listed. When more than 200 issues match, the line `Duplicate check: only the newest 200 matches were compared, older ones were not` follows, with or without a hit.
+
+```text
+Possible duplicates (created in the last 14 days, not done):
+  OTHER-12 [Open] Shop: Google login fails with redirect_uri_mismatch after example.org move (created 2026-01-15 20:28)
+```
+
+A finished search without a hit prints nothing. That is no proof that no duplicate exists: words are compared as written, so `login fails` does not match `failing logins`. The check only warns: the issue is created either way. To read the list before anything exists, run the same command with `--dry-run` and without `--quiet` first; if a hit is the same problem, comment there instead of creating.
+
+- `--no-duplicate-check` skips the search.
+- A failed search, or a summary without any search term (`VPN is up`), prints `⚠ Duplicate check did not run, nobody searched for an existing issue: …` and the create goes ahead.
+- `--json` adds `possible_duplicates` to the output of a real create (a list of `key`, `status`, `summary`, `created`; `[]` when no compared issue shares enough terms). A `--dry-run` prints text also with `--json`, and the list is on stderr. When more than 200 issues matched, `possible_duplicates_truncated` is `true`, and `false` otherwise. When nothing was searched, `possible_duplicates` is `null`, `possible_duplicates_truncated` is absent and `duplicate_check_error` names the exception type. With `--no-duplicate-check` none of these fields is present.
+- `--quiet` skips the search, also with `--dry-run`, and does not say so.
+
+Two shared common words (`shop`, `example`) can list an unrelated issue: judge each hit by its summary.
 
 ## Sub-tasks via `--parent`
 

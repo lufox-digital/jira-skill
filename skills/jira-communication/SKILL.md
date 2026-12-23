@@ -89,6 +89,7 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 > **Terminal transitions**: pass `--resolution <value>` (`Done`, `Won't do`); if rejected ("cannot be set"),
 > retry without it — `references/intent-verbs.md`. **Versions**: read `references/versions.md` before `jira-version.py`.
 > **Mentions**: posting commands verify `[~username]` (miss → suggestions); `get`/`work` print usernames (`references/fields-and-users.md`).
+> **Duplicates**: `jira-create.py issue` lists open issues of all projects from the last 14 days that share at least two words with the summary; run it with `--dry-run` and without `--quiet` first to read them before anything is created (`references/creation.md`).
 
 ## Related Skills
 
