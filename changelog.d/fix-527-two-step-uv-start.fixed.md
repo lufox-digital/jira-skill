@@ -1,0 +1,1 @@
+- The description round trip in the issue-editing reference finds Python and starts the script on one line, so the block no longer depends on `set -e` to keep uv out of a `.venv` in the current directory.
