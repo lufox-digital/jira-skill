@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `jira-create.py issue` searches all projects for open issues created in the last 14 days that share at least two words with the new summary and lists up to five on stderr before it creates (also under `--dry-run`; `possible_duplicates` and `possible_duplicates_truncated` in `--json`). The create goes ahead either way; a failed search says that the check did not run. `--no-duplicate-check` skips it.
+- `jira-create.py issue` searches all projects for open issues created in the last 14 days that share at least two words with the new summary and lists up to five on stderr before it creates (also under `--dry-run`; `possible_duplicates` and `possible_duplicates_truncated` in `--json`). The create goes ahead either way; a failed search says that the check did not run. `--no-duplicate-check` skips it, and so does `--quiet`, which prints no notice.
 
 ## [5.4.5] - 2026-12-23
 
