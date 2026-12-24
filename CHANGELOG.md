@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-24
+
+### Added
+
+- `jira-create.py issue` searches all projects for open issues created in the last 14 days that share at least two words with the new summary and lists up to five on stderr before it creates (also under `--dry-run`; `possible_duplicates` and `possible_duplicates_truncated` in `--json`). The create goes ahead either way; a failed search says that the check did not run. `--no-duplicate-check` skips it.
+
 ## [5.4.5] - 2026-12-23
 
 ### Changed
@@ -1133,7 +1139,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.4.5...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/netresearch/jira-skill/compare/v5.4.5...v5.5.0
 [5.4.5]: https://github.com/netresearch/jira-skill/compare/v5.4.4...v5.4.5
 [5.4.4]: https://github.com/netresearch/jira-skill/compare/v5.4.3...v5.4.4
 [5.4.3]: https://github.com/netresearch/jira-skill/compare/v5.4.2...v5.4.3
