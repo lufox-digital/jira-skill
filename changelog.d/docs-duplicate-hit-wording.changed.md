@@ -1,0 +1,1 @@
+- `SKILL.md` and `references/creation.md` name the condition for a comment on a hit from another project in the same words, and both issue keys go to the user.
