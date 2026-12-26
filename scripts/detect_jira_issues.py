@@ -12,7 +12,8 @@ Provides context about detected issues, suggests using the jira skill,
 and resolves Jira profiles when multi-profile support is configured.
 
 The hook stays silent for background-task reports (subagent results,
-finished background commands) and names each key at most once per
+finished background commands) and for messages of other agents or
+sessions, and names each key at most once per
 session. Registered for SessionStart after compaction or /clear,
 it forgets the keys of that session, because the earlier hint is no
 longer in the model's context.
@@ -28,11 +29,19 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 # Claude Code also runs UserPromptSubmit for the reports of background
-# subagents and the completions of background commands. Their hook input
-# carries the same fields as a typed prompt (session_id, cwd, prompt_id,
-# permission_mode, hook_event_name, prompt) and nothing that marks the
-# origin; the only signal is the wrapper the prompt text starts with.
-TASK_NOTIFICATION_TAG = "<task-notification>"
+# subagents, the completions of background commands and the messages of
+# other agents and sessions. Their hook input carries the same fields as a
+# typed prompt (session_id, cwd, prompt_id, permission_mode,
+# hook_event_name, prompt) and nothing that marks the origin; the only
+# signal is the wrapper the prompt text starts with. The message tags carry
+# attributes (from="…"), so they are matched without the closing bracket.
+# A Plannotator reply is not listed: a person typed it.
+MACHINE_PREFIXES = (
+    "<task-notification>",
+    "<agent-message",
+    "<cross-session-message",
+    "Another Claude session sent a message",
+)
 
 # Windows has no getuid and reports no POSIX owner or mode bits.
 POSIX_OWNERSHIP = hasattr(os, "getuid")
@@ -66,14 +75,14 @@ ISSUE_KEY_PATTERN = r"\b([A-Z][A-Z0-9_]+-\d+)\b"
 
 # PREFIX-123 shapes that look like issue keys but never are: security
 # identifiers (CVE-2024, CWE-918, GHSA-…), encodings/standards/crypto
-# (UTF-8, SHA-256, ISO-8601, RFC-2119, MD5-…, AES-256, TLS-12), and the
-# universal doc placeholders PROJ-/EXAMPLE- (any number, e.g. PROJ-456),
+# (UTF-8, SHA-256, ISO-8601, RFC-2119, MD5-…, AES-256, TLS-12),
+# architecture decision records (ADR-0020), the universal doc placeholders PROJ-/EXAMPLE- (any number, e.g. PROJ-456),
 # and SPDX license identifiers with a version (GPL, AGPL, LGPL, MPL, EPL,
 # EUPL, CDDL, BSL for the Boost Software License and BUSL for the Business
 # Source License), which a license survey lists by the dozen. BSD stays
 # detectable: it is a real project key.
 NON_JIRA_KEY_PREFIXES = frozenset(
-    {"CVE", "CWE", "GHSA", "ISO", "RFC", "UTF", "SHA", "MD5", "AES", "TLS", "PROJ", "EXAMPLE"}
+    {"CVE", "CWE", "GHSA", "ISO", "RFC", "UTF", "SHA", "MD5", "AES", "TLS", "ADR", "PROJ", "EXAMPLE"}
     | {"GPL", "AGPL", "LGPL", "MPL", "EPL", "EUPL", "CDDL", "BSL", "BUSL"}
 )
 
@@ -209,9 +218,9 @@ def resolve_profile_suggestion(issue_keys: list[str], hosts: list[str]) -> str |
     return None
 
 
-def is_task_notification(prompt: str) -> bool:
-    """Return True for a background-task report Claude Code submits itself."""
-    return prompt.lstrip().startswith(TASK_NOTIFICATION_TAG)
+def is_machine_message(prompt: str) -> bool:
+    """Return True for a task report or an agent message, which nobody typed."""
+    return prompt.lstrip().startswith(MACHINE_PREFIXES)
 
 
 def _state_file(session_id: object) -> Path | None:
@@ -322,10 +331,10 @@ def main():
     if not prompt:
         return
 
-    # A background subagent's report quotes keys the user did not type. Stay
-    # silent and leave the session state alone, so a key that only appeared
-    # in a report still fires once the user names it.
-    if is_task_notification(prompt):
+    # A subagent's report or an agent's message quotes keys the user did not
+    # type. Stay silent and leave the session state alone, so a key that only
+    # appeared there still fires once the user names it.
+    if is_machine_message(prompt):
         return
 
     # Extract issue keys and hosts
