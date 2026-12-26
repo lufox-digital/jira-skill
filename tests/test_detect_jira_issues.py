@@ -422,8 +422,7 @@ class TestSessionNoise:
         "prompt",
         [
             '<agent-message from="a1">\nWEB-1381 is done.\n</agent-message>',
-            '<cross-session-message from="uds:/run/user/1000/a.sock" from-name="Control">\n'
-            "Please correct WEB-1381.\n</cross-session-message>",
+            '<cross-session-message from="a.sock">\nPlease correct WEB-1381.\n</cross-session-message>',
             'Another Claude session sent a message:\n<agent-message from="a1">\nWEB-1381 is done.\n</agent-message>',
         ],
         ids=["agent", "cross-session", "announced"],
