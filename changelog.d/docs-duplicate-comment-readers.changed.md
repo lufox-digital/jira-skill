@@ -1,0 +1,1 @@
+- `references/creation.md` says what to do when a possible duplicate is in another project: comment there only what its readers may see, or create the issue in the requested project.
