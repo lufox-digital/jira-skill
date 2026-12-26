@@ -10,6 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-26
+
+### Changed
+
+- `references/creation.md` says what to do when a possible duplicate is in another project: comment there only if its readers may see the comment, else create the issue in the requested project.
+- `SKILL.md` and `references/creation.md` state the same condition for a comment on a hit from another project, and both issue keys go to the user.
+
+### Fixed
+
+- The prompt hook stays silent for messages of other agents and sessions
+  (`<agent-message …>`, `<cross-session-message …>`), as it does for
+  background-task reports. A typed prompt still gets the hint.
+- The prompt hook no longer reads the number of an architecture decision
+  record (`ADR-0020`) as a Jira key.
+
 ## [5.5.0] - 2026-12-24
 
 ### Added
@@ -1139,7 +1154,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.5.1...HEAD
+[5.5.1]: https://github.com/netresearch/jira-skill/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/netresearch/jira-skill/compare/v5.4.5...v5.5.0
 [5.4.5]: https://github.com/netresearch/jira-skill/compare/v5.4.4...v5.4.5
 [5.4.4]: https://github.com/netresearch/jira-skill/compare/v5.4.3...v5.4.4
