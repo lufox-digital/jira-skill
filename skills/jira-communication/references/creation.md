@@ -22,7 +22,7 @@ Possible duplicates (created in the last 14 days, not done):
   OTHER-12 [Open] Shop: Google login fails with redirect_uri_mismatch after example.org move (created 2026-01-15 20:28)
 ```
 
-A finished search without a hit prints nothing. That is no proof that no duplicate exists: words are compared as written, so `login fails` does not match `failing logins`. The check only warns: the issue is created either way. To read the list before anything exists, run the same command with `--dry-run` and without `--quiet` first; if a hit is the same problem, comment there instead of creating.
+A finished search without a hit prints nothing. That is no proof that no duplicate exists: words are compared as written, so `login fails` does not match `failing logins`. The check only warns: the issue is created either way. To read the list before anything exists, run the same command with `--dry-run` and without `--quiet` first; if a hit is the same problem, comment there instead of creating. A hit from another project can have other readers, for example another customer. Comment there only if those readers may see everything in your comment. If they may not, or you do not know who can read that project, create the issue in the requested project, neither comment on nor link the other issue, and tell the user its key.
 
 - `--no-duplicate-check` skips the search.
 - A failed search, or a summary without any search term (`VPN is up`), prints `⚠ Duplicate check did not run, nobody searched for an existing issue: …` and the create goes ahead.
