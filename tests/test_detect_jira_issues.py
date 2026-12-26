@@ -86,6 +86,7 @@ class TestExtractIssueKeysDenylist:
         "CDDL-1.0",
         "BSL-1.0",  # Boost Software License
         "BUSL-1.1",  # Business Source License
+        "ADR-0020",  # architecture decision record
     ]
 
     REAL_KEYS = [
@@ -363,6 +364,13 @@ SUBAGENT_REPORT = """<task-notification>
 <result>Updated WEB-1381 and checked NRS-4167.</result>
 </task-notification>"""
 
+# A message of another agent, shortened from a real session. Its ADR number
+# made the hook print "Detected Jira issue reference(s): ADR-0020".
+AGENT_MESSAGE = """<agent-message from="a1">
+Proposal: keep ADR-0020 in both languages, shortened to the decision, the key figures and the criteria \
+for reopening it.
+</agent-message>"""
+
 
 class TestSessionNoise:
     """The hook speaks for prompts the user typed, once per key and session."""
@@ -406,6 +414,34 @@ class TestSessionNoise:
             "</task-notification>"
         )
         assert self._run(capsys, prompt) == ""
+
+    def test_agent_message_naming_an_adr_stays_silent(self, capsys):
+        assert self._run(capsys, AGENT_MESSAGE) == ""
+
+    @pytest.mark.parametrize(
+        "prompt",
+        [
+            '<agent-message from="a1">\nWEB-1381 is done.\n</agent-message>',
+            '<cross-session-message from="uds:/run/user/1000/a.sock" from-name="Control">\n'
+            "Please correct WEB-1381.\n</cross-session-message>",
+            'Another Claude session sent a message:\n<agent-message from="a1">\nWEB-1381 is done.\n</agent-message>',
+        ],
+        ids=["agent", "cross-session", "announced"],
+    )
+    def test_message_of_another_agent_stays_silent(self, capsys, prompt):
+        assert self._run(capsys, prompt) == ""
+        assert self._detected(self._run(capsys, "Look at WEB-1381")) == ["WEB-1381"]
+
+    @pytest.mark.parametrize(
+        "prompt",
+        [
+            "Why did <agent-message from=...> mention WEB-1381?",
+            "The plannotator plugin sent a message:\nPlease look at WEB-1381",
+        ],
+        ids=["quoted-tag", "plannotator-reply"],
+    )
+    def test_text_a_person_wrote_still_fires(self, capsys, prompt):
+        assert self._detected(self._run(capsys, prompt)) == ["WEB-1381"]
 
     def test_key_from_report_still_fires_when_user_types_it(self, capsys):
         """A silenced report must not mark its keys as already named."""
