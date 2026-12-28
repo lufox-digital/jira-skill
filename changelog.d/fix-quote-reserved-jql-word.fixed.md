@@ -1,0 +1,1 @@
+- `jira-search.py query` repairs a query that Jira rejects with "is a reserved JQL word", such as `project = NEXT`. It repeats the query with the word in quotes and prints that query as a warning on stderr.
