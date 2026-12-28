@@ -57,6 +57,17 @@ screen. Assignee on a transition-only screen needs the dedicated
 `/rest/api/2/issue/KEY/assignee` endpoint, and `parent` cannot be cleared at all
 (see the sub-task note below).
 
+## Updating without notification mails
+
+Jira sends a notification mail for each `jira-issue.py update`, as it does for an edit in the web interface. Add `--no-notify` when you clean up many issues and nobody has to react:
+
+```bash
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/core/jira-issue.py" update PROJ-123 \
+    --fields-json '{"assignee": null, "duedate": null}' --no-notify
+```
+
+The option needs an account that is administrator of Jira or of the project. Without these rights, Jira Server and Data Center refuse the update with status 403, whereas Jira Cloud can ignore the option without an error. So make sure first that the account has these rights: the changed issue does not show whether a mail went out. The history of the issue records the change as usual. No other command has this option.
+
 ## `--fields-json` for custom fields and structured payloads
 
 `jira-issue.py update` accepts a raw JSON object to set any field the Jira REST API exposes — reach for it when the typed flags don't cover the field. There is **no** `--field` flag; `--fields-json` is the only generic setter:

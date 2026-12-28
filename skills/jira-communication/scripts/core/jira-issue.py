@@ -4,7 +4,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "atlassian-python-api>=3.41.0,<4",
+#     "atlassian-python-api>=3.41.5,<4",
 #     "click>=8.1.0,<9",
 # ]
 # ///
@@ -606,6 +606,11 @@ def _status_order(current_status: str, transitions: list) -> list[str]:
 @click.option("--assignee", "-a", help="Assignee username or email")
 @click.option("--fields-json", help="JSON string of additional fields to update")
 @click.option("--no-verify-mentions", is_flag=True, help="Skip [~username] mention verification in --description")
+@click.option(
+    "--no-notify",
+    is_flag=True,
+    help="Send no notification mail for this update (needs Jira admin or project admin rights)",
+)
 @markup_options
 @click.option("--dry-run", is_flag=True, help="Show what would be updated without making changes")
 @click.pass_context
@@ -621,6 +626,7 @@ def update(
     assignee: str | None,
     fields_json: str | None,
     no_verify_mentions: bool,
+    no_notify: bool,
     gates: MarkupGates,
     dry_run: bool,
 ):
@@ -736,7 +742,9 @@ def update(
         return
 
     try:
-        client.update_issue_field(issue_key, update_fields)
+        # Without the flag, Jira's own default decides, as in the web interface.
+        notify = {"notify_users": False} if no_notify else {}
+        client.update_issue_field(issue_key, update_fields, **notify)
 
         # Read-after-write verification (#115). update_issue_field returns
         # without error even when Jira's PUT /issue/{key} endpoint silently
