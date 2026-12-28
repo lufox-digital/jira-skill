@@ -89,6 +89,37 @@ def _append_order_by(jql: str, order_by_clauses: tuple[str, ...]) -> str:
     return f"{jql.rstrip()} ORDER BY {', '.join(cleaned)}"
 
 
+_RESERVED_WORD_RE = re.compile(r"'([^']+)' is a reserved JQL word")
+
+
+def _quote_reserved_word(jql: str, message: str) -> str | None:
+    """Quote each unquoted occurrence of the word that Jira rejected as reserved.
+
+    Jira never accepts such a word without quotes. Returns None when the message
+    names no reserved word or the JQL does not hold the word without quotes.
+    String literals and longer words such as NEXT-7 or NEXT:foo stay as they are.
+    """
+    match = _RESERVED_WORD_RE.search(message)
+    if not match:
+        return None
+    word = re.compile(rf"({_QUOTED_RE.pattern})|(?<![^\s=!<>~&|,()]){re.escape(match[1])}(?=[\s=!<>~&|,()]|$)")
+    quoted = word.sub(lambda m: m[1] or f'"{m[0]}"', jql)
+    return quoted if quoted != jql else None
+
+
+def _search(client, jql: str, **kwargs):
+    """Run the query, and repeat it with quotes while Jira rejects a word as reserved."""
+    while True:
+        try:
+            return client.jql(jql, **kwargs)
+        except Exception as e:
+            quoted = _quote_reserved_word(jql, str(e))
+            if quoted is None:
+                raise
+            warning(f"Reserved JQL word, repeated with quotes: {quoted}")
+            jql = quoted
+
+
 @cli.command()
 @click.argument("jql")
 @click.option("--max-results", "-n", default=50, help="Maximum results to return")
@@ -127,13 +158,13 @@ def query(
 
     Examples:
 
-      jira-search query "project = PROJ AND status = 'In Progress'"
+      jira-search query 'project = "PROJ" AND status = "In Progress"'
 
       jira-search query "assignee = currentUser()" --max-results 20
 
-      jira-search query "project = PROJ" --order-by "updated DESC"
+      jira-search query 'project = "PROJ"' --order-by "updated DESC"
 
-      jira-search query "project = PROJ" --order-by "priority DESC" --order-by "created ASC"
+      jira-search query 'project = "PROJ"' --order-by "priority DESC" --order-by "created ASC"
 
       jira-search --json query "updated >= -7d"
 
@@ -141,7 +172,7 @@ def query(
 
     Common JQL patterns:
 
-      project = PROJ                    # Issues in project
+      project = "PROJ"                  # Issues in project
       assignee = currentUser()          # My issues
       status = "In Progress"            # By status
       updated >= -7d                    # Updated last 7 days
@@ -152,7 +183,7 @@ def query(
     Sorting:
 
       ORDER BY can be embedded directly in the JQL string
-      (e.g. "project = PROJ ORDER BY updated DESC") or supplied via the
+      (e.g. 'project = "PROJ" ORDER BY updated DESC') or supplied via the
       --order-by flag. Use one form or the other, not both.
     """
     client = ctx.obj["client"]
@@ -166,7 +197,7 @@ def query(
     field_list = [f.strip() for f in fields.split(",")]
 
     try:
-        results = client.jql(jql, limit=max_results, start=start_at, fields=field_list)
+        results = _search(client, jql, limit=max_results, start=start_at, fields=field_list)
     except Exception as e:
         if ctx.obj["debug"]:
             raise

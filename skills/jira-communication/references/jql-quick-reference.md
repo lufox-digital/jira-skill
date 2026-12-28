@@ -15,11 +15,11 @@ Two equivalent forms — pick one, never both (the script rejects mixing them):
 
 ```bash
 # Embedded in the JQL string
-jira-search query "project = PROJ AND status = Open ORDER BY updated DESC"
+jira-search query 'project = "PROJ" AND status = Open ORDER BY updated DESC'
 
 # Via the --order-by flag (repeatable for multi-key sorts)
-jira-search query "project = PROJ AND status = Open" --order-by "updated DESC"
-jira-search query "project = PROJ" \
+jira-search query 'project = "PROJ" AND status = Open' --order-by "updated DESC"
+jira-search query 'project = "PROJ"' \
     --order-by "priority DESC" --order-by "created ASC"
 ```
 
@@ -32,8 +32,17 @@ JQL is composed programmatically and the base query should stay untouched.
 A project key that is also a JQL keyword needs double quotes. `NEXT` is one:
 `project = NEXT` fails with "'NEXT' is a reserved JQL word. You must
 surround it in quotation marks", and `project = "NEXT"` works. Quoting is
-safe for every key, so quote the key whenever a query is built from a
-variable.
+safe for every key, so quote the key in every query that you write or build
+from a variable.
+
+When Jira answers "is a reserved JQL word", `jira-search.py query` repeats the
+query with the word in quotes and prints that query as a warning on stderr.
+This repair is a fallback. It does not cover, for example:
+
+- a key that is a word of the JQL grammar, such as `AND`, `OR`, `NOT`, `IN` or
+  `BY`, because Jira answers with another message
+- the keys `EMPTY` and `NULL`: Jira reports no error and finds no issues
+- `jira-board.py issues --jql`, the Jira UI and a saved filter
 
 ```bash
 jira-search query 'project = "NEXT" AND issuetype = Epic ORDER BY updated DESC'
@@ -170,15 +179,15 @@ comment ~ "workaround"
 ## Combining Conditions
 
 ```jql
-project = PROJ AND status = Open
+project = "PROJ" AND status = Open
 
 priority = High OR priority = Highest
 
-project = PROJ AND (status = Open OR status = "In Progress") AND assignee = currentUser()
+project = "PROJ" AND (status = Open OR status = "In Progress") AND assignee = currentUser()
 
 NOT status = Done
 
-project = PROJ ORDER BY priority DESC, created ASC
+project = "PROJ" ORDER BY priority DESC, created ASC
 ```
 
 ## Keywords
@@ -198,10 +207,10 @@ project = PROJ ORDER BY priority DESC, created ASC
 - Spaces: `project = "My Project"`
 - Special characters: `summary ~ "error@host"`
 - Reserved words used as values: `labels = "AND"`
+- Project keys, because a key can be a reserved word: `project = "PROJ"`
 
 **No quotes needed for:**
 - Single words: `status = Open`
-- Project keys: `project = PROJ`
 - Function calls: `assignee = currentUser()`
 
 ## Cloud vs Server/DC Differences
