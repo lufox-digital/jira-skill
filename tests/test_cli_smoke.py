@@ -789,6 +789,23 @@ class TestMockedCommands:
         args, _kwargs = mock_client.update_issue_field.call_args
         assert args[1]["labels"] == []
 
+    def test_issue_update_sends_no_mail_only_with_no_notify(self):
+        for options, expected in (([], {}), (["--no-notify"], {"notify_users": False})):
+            mock_client = self._make_mock_client()
+            runner = click.testing.CliRunner()
+            with mock.patch("lib.client.get_jira_client", return_value=mock_client):
+                result = runner.invoke(_issue_mod.cli, ["update", "TEST-1", "--summary", "New", *options])
+            assert result.exit_code == 0, result.output
+            mock_client.update_issue_field.assert_called_once_with("TEST-1", {"summary": "New"}, **expected)
+
+    def test_issue_update_no_notify_dry_run_changes_nothing(self):
+        mock_client = self._make_mock_client()
+        runner = click.testing.CliRunner()
+        with mock.patch("lib.client.get_jira_client", return_value=mock_client):
+            result = runner.invoke(_issue_mod.cli, ["update", "TEST-1", "--summary", "New", "--no-notify", "--dry-run"])
+        assert result.exit_code == 0, result.output
+        mock_client.update_issue_field.assert_not_called()
+
     def test_issue_update_rejects_labels_with_incremental_flags(self):
         mock_client = self._make_mock_client()
         runner = click.testing.CliRunner()
