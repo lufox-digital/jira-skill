@@ -1,1 +1,0 @@
-- `jira-issue.py update --no-notify` changes an issue without a notification mail, for example when many old issues are cleaned up. It needs an account that is administrator of Jira or of the project.

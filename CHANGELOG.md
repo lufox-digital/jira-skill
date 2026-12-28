@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.0] - 2026-12-28
+
+### Added
+
+- `jira-issue.py update --no-notify` changes an issue without a notification mail, for example when many old issues are cleaned up. It needs an account that is administrator of Jira or of the project.
+
+### Changed
+
+- `scripts/verify-harness.sh` is the copy from agent-harness-skill v1.13.2 now. ShellCheck 0.12.0 reports the old copy, because a pipe into `grep -q` can fail under `pipefail`.
+
+### Fixed
+
+- `jira-search.py query` repairs a query that Jira rejects with "is a reserved JQL word", such as `project = NEXT`. It repeats the query with the word in quotes and prints that query as a warning on stderr.
+
 ## [5.5.1] - 2026-12-26
 
 ### Changed
@@ -1154,7 +1168,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/netresearch/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.5.1...HEAD
+[Unreleased]: https://github.com/netresearch/jira-skill/compare/v5.6.0...HEAD
+[5.6.0]: https://github.com/netresearch/jira-skill/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/netresearch/jira-skill/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/netresearch/jira-skill/compare/v5.4.5...v5.5.0
 [5.4.5]: https://github.com/netresearch/jira-skill/compare/v5.4.4...v5.4.5
