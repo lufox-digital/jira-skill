@@ -351,18 +351,18 @@ Two things it cannot settle, because they are not in the markup:
 ## Validation is a gate, not a formality
 
 `scripts/validate-jira-syntax.sh` only helps if its **result** is read before
-the content is posted. Run it as its own step:
+the content is posted. Run it as its own step first, because a warning leaves
+exit code 0 and only you can judge it. Then let the post depend on the check
+with `&&`, so that an error in the final file stops the post:
 
 ```bash
-validate-jira-syntax.sh comment.txt   # read the result
-# only then:
-jira-comment.py add PROJ-123 -        # body piped from the same file
+validate-jira-syntax.sh comment.txt   # read the report, warnings included
+validate-jira-syntax.sh comment.txt && jira-comment.py add PROJ-123 - < comment.txt
 ```
 
-Never chain it with the posting command. With `;` the comment posts even
-though validation failed; with `&&` the report scrolls past unread. Either way
-the broken comment is already on the ticket and needs a follow-up edit —
-visible to everyone watching it.
+Never join the two with `;`: the comment posts even though validation failed.
+The broken comment is then on the ticket and needs a follow-up edit — visible to
+everyone watching it.
 
 ### Frequent catch: braces inside a monospace span
 

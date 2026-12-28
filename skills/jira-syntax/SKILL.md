@@ -51,8 +51,8 @@ Run before submitting to Jira:
 ${CLAUDE_SKILL_DIR}/scripts/validate-jira-syntax.sh path/to/content.txt
 ```
 
-**It gates the post** — run it as its own step, never chained with the
-posting command.
+**It gates the post** — run it once and read the report, warnings included. Then
+chain the post to a second run with `&&`, never with `;`.
 
 ### Validation Checklist
 - [ ] Headings: `h2. Title` (space after period)
