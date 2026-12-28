@@ -1,0 +1,1 @@
+- `scripts/verify-harness.sh` is the copy from agent-harness-skill v1.13.2 now. ShellCheck 0.12.0 reports the old copy, because a pipe into `grep -q` can fail under `pipefail`.

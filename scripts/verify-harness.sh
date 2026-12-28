@@ -246,6 +246,15 @@ run_level1() {
 # Level 2 checks — Verified
 # ---------------------------------------------------------------------------
 
+# agents_md_matches <prefix> <value> — print <value> for each match of
+# <prefix><value> in AGENTS.md; both are extended regular expressions without
+# a slash. No PCRE (grep -P): BSD and BusyBox grep reject it, and the checks
+# would then see no links and no commands and pass.
+agents_md_matches() {
+    local prefix="$1" value="$2"
+    grep -oE -- "${prefix}${value}" "$AGENTS_MD" | sed -E "s/^${prefix}//" || true
+}
+
 # Check that all local file references in AGENTS.md resolve
 check_refs() {
     if [[ ! -f "$AGENTS_MD" ]]; then
@@ -268,7 +277,7 @@ check_refs() {
             warn 2 "Broken reference in AGENTS.md: ${ref} -> ${clean} not found"
             has_broken=true
         fi
-    done < <(grep -oP '\]\(\K[^)]+' "$AGENTS_MD" 2>/dev/null || true)
+    done < <(agents_md_matches '][(]' '[^)]+')
 
     if [[ "$has_broken" == false ]]; then
         pass 2 "All references resolve"
@@ -294,10 +303,10 @@ check_commands() {
                 warn 2 "make ${target}: no matching Makefile target (warning)"
                 has_make_issue=true
             fi
-        done < <(grep -oP '`make\s+\K[a-zA-Z0-9_-]+' "$AGENTS_MD" 2>/dev/null || true)
+        done < <(agents_md_matches '`make[[:space:]]+' '[a-zA-Z0-9_-]+')
         if [[ "$has_make_issue" == false ]]; then
             local make_count
-            make_count=$(grep -oP '`make\s+\K[a-zA-Z0-9_-]+' "$AGENTS_MD" 2>/dev/null | wc -l || true)
+            make_count=$(agents_md_matches '`make[[:space:]]+' '[a-zA-Z0-9_-]+' | wc -l)
             if [[ "$make_count" -gt 0 ]]; then
                 pass 2 "All make targets verified (${make_count} targets)"
             fi
@@ -312,7 +321,9 @@ check_commands() {
         local composer_builtins="install|update|require|remove|dump-autoload|dumpautoload|clear-cache|clearcache|config|create-project|exec|global|init|outdated|prohibits|why|why-not|search|self-update|selfupdate|show|status|validate|archive|browse|check-platform-reqs|diagnose|fund|licenses|run-script|suggests|upgrade"
         while IFS= read -r script; do
             # Skip built-in composer commands
-            if echo "$script" | grep -qE "^(${composer_builtins})$"; then
+            # A here-string, not a pipe: under pipefail a pipe into grep -q can
+            # fail when grep exits before the writer is done (SC2337).
+            if grep -qE "^(${composer_builtins})$" <<< "$script"; then
                 continue
             fi
             # Look for the script name in composer.json's scripts section
@@ -321,10 +332,10 @@ check_commands() {
                 warn 2 "composer ${script}: no matching composer.json script (warning)"
                 has_composer_issue=true
             fi
-        done < <(grep -oP '`composer\s+\K[a-zA-Z0-9:_-]+' "$AGENTS_MD" 2>/dev/null || true)
+        done < <(agents_md_matches '`composer[[:space:]]+' '[a-zA-Z0-9:_-]+')
         if [[ "$has_composer_issue" == false ]]; then
             local composer_count
-            composer_count=$(grep -oP '`composer\s+\K[a-zA-Z0-9:_-]+' "$AGENTS_MD" 2>/dev/null | wc -l || true)
+            composer_count=$(agents_md_matches '`composer[[:space:]]+' '[a-zA-Z0-9:_-]+' | wc -l)
             if [[ "$composer_count" -gt 0 ]]; then
                 pass 2 "All composer scripts verified (${composer_count} scripts)"
             fi
@@ -340,10 +351,10 @@ check_commands() {
                 warn 2 "npm run ${script}: no matching package.json script (warning)"
                 has_npm_issue=true
             fi
-        done < <(grep -oP '`npm run\s+\K[a-zA-Z0-9:_-]+' "$AGENTS_MD" 2>/dev/null || true)
+        done < <(agents_md_matches '`npm run[[:space:]]+' '[a-zA-Z0-9:_-]+')
         if [[ "$has_npm_issue" == false ]]; then
             local npm_count
-            npm_count=$(grep -oP '`npm run\s+\K[a-zA-Z0-9:_-]+' "$AGENTS_MD" 2>/dev/null | wc -l || true)
+            npm_count=$(agents_md_matches '`npm run[[:space:]]+' '[a-zA-Z0-9:_-]+' | wc -l)
             if [[ "$npm_count" -gt 0 ]]; then
                 pass 2 "All npm scripts verified (${npm_count} scripts)"
             fi
@@ -386,7 +397,9 @@ gitlab_ci_files() {
         # shellcheck disable=SC2086  # word splitting and globbing are the point
         for inc_file in $inc_pattern; do
             # `./` keeps a name such as `-i` from reading as an option to
-            # the sed and grep calls that receive it.
+            # the sed and grep calls that receive it. Those calls pass the
+            # program or pattern with -e: as a bare operand it would end
+            # strict POSIX option parsing, and `--` would be read as a file.
             [[ -f "$inc_file" ]] && printf './%s\n' "$inc_file"
         done
     done < <(awk '
@@ -406,6 +419,50 @@ gitlab_ci_files() {
     ' "$GITLAB_CI_FILE" 2>/dev/null | tr -d "'\"" || true)
 }
 
+# Print the workflow directory that Forgejo reads, or the one to create when it
+# reads none. Forgejo takes the first of .forgejo/workflows, .gitea/workflows and
+# .github/workflows that exists in the commit, and no other (ListWorkflows in
+# Forgejo's modules/actions/workflows.go). Git keeps no empty directory and no
+# untracked file, so inside a work tree a directory counts when git tracks a
+# file in it, of any name. The index is read, so a staged file counts before
+# the first commit. When git tracks none of them, or git cannot answer (no work
+# tree, an unsafe owner), a directory counts when it holds a file on disk: that
+# is what the next commit would hold. Gitea never reads .forgejo/workflows and
+# otherwise has the same order; PLATFORM=forgejo stands for both, so Forgejo's
+# order is used.
+forgejo_workflow_dir() {
+    local dir
+    local -a dirs=(.forgejo/workflows .gitea/workflows .github/workflows)
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        for dir in "${dirs[@]}"; do
+            if [[ -n "$(git ls-files -- "$dir" 2>/dev/null)" ]]; then
+                printf '%s\n' "$dir"
+                return
+            fi
+        done
+    fi
+    for dir in "${dirs[@]}"; do
+        if [[ -n "$(find "$dir" -type f -print 2>/dev/null | head -n 1)" ]]; then
+            printf '%s\n' "$dir"
+            return
+        fi
+    done
+    printf '%s\n' ".forgejo/workflows"
+}
+
+# ci_files_match <extended regex> <file> ...
+# Does a line of the files match outside a comment? A comment that names a job
+# or a script does not run it. YAML and the shell both start a comment with `#`
+# at the start of a line or after a blank. The files are read as text, not as
+# YAML; the known limits are in references/enforcement-mechanisms.md, section 2,
+# of the agent-harness skill. The process substitution keeps sed's SIGPIPE, when
+# grep -q stops reading early, out of the pipefail status.
+ci_files_match() {
+    local pattern="$1"
+    shift
+    grep -qE -e "$pattern" < <(sed -E -e 's/(^|[[:space:]])#.*$//' -- "$@")
+}
+
 # A repository may declare, in .harness/checkpoints.yml, the checkpoints that
 # skills ship and that must run against it. The declaration is only worth
 # anything if something executes it: an unread declaration reads as enforcement
@@ -418,24 +475,18 @@ check_shipped_checkpoints() {
     local -a files=()
 
     # The same files check_ci_workflow reads: on GitLab the root config plus
-    # its include: local files, on Forgejo/Gitea both workflow directories.
+    # its include: local files, on Forgejo/Gitea the workflow directory in use.
     if [[ "$PLATFORM" == "$GITLAB" ]]; then
         mapfile -t files < <(gitlab_ci_files)
     else
-        local -a dirs=(".github/workflows")
-        [[ "$PLATFORM" == "$FORGEJO" ]] && dirs=(".forgejo/workflows" ".gitea/workflows")
-        local dir
-        for dir in "${dirs[@]}"; do
-            [[ -d "$dir" ]] || continue
-            mapfile -t -O "${#files[@]}" files < <(find "$dir" -type f | sort)
-        done
+        local dir=".github/workflows"
+        [[ "$PLATFORM" == "$FORGEJO" ]] && dir=$(forgejo_workflow_dir)
+        if [[ -d "$dir" ]]; then
+            mapfile -t files < <(find "$dir" -type f | sort)
+        fi
     fi
-    # A comment that names the runner does not run it. YAML and the shell
-    # both start a comment with `#` at the start of a line or after a blank.
-    # The process substitution keeps sed's SIGPIPE, when grep -q stops
-    # reading early, out of the pipefail status.
-    if (( ${#files[@]} > 0 )) \
-        && grep -q "$runner" < <(sed -E 's/(^|[[:space:]])#.*$//' -- "${files[@]}"); then
+    # The count comes first: bash before 4.4 aborts on an empty array here.
+    if (( ${#files[@]} > 0 )) && ci_files_match "$runner" "${files[@]}"; then
         wired=true
     fi
 
@@ -456,14 +507,9 @@ check_ci_workflow() {
     if [[ "$PLATFORM" == "$GITLAB" ]]; then
         if [[ -f "$GITLAB_CI_FILE" ]]; then
             # Search root file and all include:local files for harness job
-            local found_harness=false ci_file
-            while IFS= read -r ci_file; do
-                if grep -qE "harness-verify|verify-harness" -- "$ci_file"; then
-                    found_harness=true
-                    break
-                fi
-            done < <(gitlab_ci_files)
-            if [[ "$found_harness" == true ]]; then
+            local -a ci_files=()
+            mapfile -t ci_files < <(gitlab_ci_files)
+            if ci_files_match "harness-verify|verify-harness" "${ci_files[@]}"; then
                 pass 2 "CI harness job found in GitLab CI config"
             else
                 warn 2 "CI config exists (.gitlab-ci.yml) but no harness-verify job found"
@@ -472,10 +518,12 @@ check_ci_workflow() {
             fail 2 "CI harness workflow missing -- create .gitlab-ci.yml with a harness-verify job" ""
         fi
     elif [[ "$PLATFORM" == "$FORGEJO" ]]; then
-        if [[ -f ".forgejo/workflows/harness-verify.yml" || -f ".gitea/workflows/harness-verify.yml" ]]; then
+        local workflow_dir
+        workflow_dir=$(forgejo_workflow_dir)
+        if [[ -f "$workflow_dir/harness-verify.yml" ]]; then
             pass 2 "CI harness workflow exists"
         else
-            fail 2 "CI harness workflow missing -- create .forgejo/workflows/harness-verify.yml" ""
+            fail 2 "CI harness workflow missing -- create ${workflow_dir}/harness-verify.yml" ""
         fi
     else
         if [[ -f ".github/workflows/harness-verify.yml" ]]; then
@@ -501,8 +549,12 @@ check_hooks_autosetup() {
     local found=false
     local via=""
 
-    # Check .envrc for hooksPath
-    if [[ -f ".envrc" ]] && grep -q "hooksPath" ".envrc"; then
+    # Check .envrc for hooksPath or a pre-commit install. A commented-out
+    # line installs nothing, so it does not count. The active lines are read
+    # into a variable first: under pipefail, grep -q could end the pipe early.
+    local envrc_active=""
+    [[ -f ".envrc" ]] && envrc_active=$(grep -v '^[[:space:]]*#' ".envrc" || true)
+    if grep -qE "hooksPath|pre-commit install" <<<"$envrc_active"; then
         found=true
         via=".envrc"
     fi
