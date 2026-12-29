@@ -663,8 +663,8 @@ class LazyJiraClient:
             page = self._fetch_jql_page(client, jql, fields_str, expand, target - len(collected), next_token)
             page_issues = page.get("issues", []) or []
             collected.extend(page_issues)
-            is_last = bool(page.get("isLast", True))
             next_token = page.get("nextPageToken")
+            is_last = bool(page.get("isLast", not next_token))
             if is_last or not next_token or not page_issues:
                 break
 

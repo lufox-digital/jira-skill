@@ -14,7 +14,7 @@ allowed-tools: Read Write
 
 # Jira Communication
 
-CLI scripts via `uv run`. Every script with subcommands takes `--help`, `--json`, `--quiet`, `--debug`, `--profile` and `--env-file` as group options, and they go before the subcommand: `jira-issue.py --json get KEY`. After it (`jira-issue.py get KEY --json`), click exits 2 with `No such option` ([troubleshooting](references/troubleshooting.md)). `jira-setup.py`, `jira-validate.py`, `jira-qa-gather.py` and `jira-worklog-query.py` have no subcommands; read their `--help`.
+CLI scripts via `uv run`. Every script with subcommands takes `--help`, `--json`, `--quiet`, `--debug`, `--profile` and `--env-file` as group options, and they go before the subcommand: `jira-issue.py --json get KEY`. After it (`jira-issue.py get KEY --json`), click exits 2 with `No such option` ([troubleshooting](references/troubleshooting.md)). `jira-setup.py`, `jira-validate.py`, `jira-qa-gather.py`, `jira-worklog-query.py` and `jira-feedback.py` have no subcommands; read their `--help`.
 
 ## Auto-Trigger
 
@@ -28,6 +28,7 @@ On Jira URL or issue key (PROJ-123), pick by **intent** — each is one call:
 | field-only lookup | `jira-issue.py get KEY --fields ...` |
 | change status | `jira-issue.py act KEY` → `jira-transition.py do` |
 | audit / sibling discovery / "am I reviewing my own work?" | `jira-qa-gather.py KEY` |
+| what others wrote on my tickets, questions I did not answer, feedback for a retrospective | `jira-feedback.py "JQL" --since DATE` |
 
 Auth issues → `jira-setup.py`. A stderr notice `JIRA_URL points to jira.netresearch.de; using https://jira.lufox.de` means the config still names the old host: the scripts already use the new one; `jira-setup.py --fix-jira-url` (preview with `--dry-run`) rewrites `~/.env.jira` and `~/.jira/profiles.json` after a backup. **Anti-pattern:** `get` + `comment list` — use the matching verb.
 
@@ -39,7 +40,7 @@ Under `${CLAUDE_SKILL_DIR}/scripts/{core,workflow,utility}/`.
 
 **Core**: `jira-issue.py`, `jira-search.py`, `jira-worklog.py`, `jira-attachment.py`, `jira-setup.py`, `jira-validate.py`
 **Workflow**: `jira-create.py`, `jira-transition.py`, `jira-comment.py`, `jira-move.py`, `jira-sprint.py`, `jira-board.py`, `jira-version.py`, `tempo-account.py`
-**Utility**: `jira-user.py`, `jira-fields.py`, `jira-link.py`, `jira-weblink.py`, `jira-worklog-query.py`, `jira-watchers.py`, `jira-qa-gather.py`
+**Utility**: `jira-user.py`, `jira-fields.py`, `jira-link.py`, `jira-weblink.py`, `jira-worklog-query.py`, `jira-watchers.py`, `jira-qa-gather.py`, `jira-feedback.py`
 
 ## Execution Style
 
@@ -115,6 +116,7 @@ State what happened, not how good it is — `references/no-editorializing.md`.
 - `references/fields-and-users.md` — custom field IDs, users, issue types, screen fields (`jira-fields.py meta`)
 - `references/watchers.md` — watch, subscribe, list watchers
 - `references/versions.md` — fix/affects versions, releases, version CRUD
+- `references/feedback.md` — `jira-feedback.py`: comments of other people since a date, open questions, the file for a retrospective
 - `references/qa-gather.md` — audit bundle (siblings, prose URLs, self-review check from changelog + worklog — not the assignee)
 - `references/intent-verbs.md` — `work / qa / qa-fail / act`, exact transition names
 
