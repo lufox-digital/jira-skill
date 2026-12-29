@@ -32,6 +32,7 @@ from atlassian import Jira
 from lib.client import (
     JIRA_TIMEOUT,
     AuthenticationError,
+    LostLoginError,
     SessionExpiredError,
     _patch_session_for_response_validation,
     _sanitize_error,
@@ -127,7 +128,7 @@ def validate_credentials(url: str, auth_type: str, **kwargs) -> tuple[bool, str]
                 timeout=JIRA_TIMEOUT,
             )
 
-        _patch_session_for_response_validation(client, url)
+        _patch_session_for_response_validation(client, url, token_auth=auth_type != "cloud")
 
         user = client.myself()
         if isinstance(user, dict):
@@ -154,6 +155,8 @@ def validate_credentials(url: str, auth_type: str, **kwargs) -> tuple[bool, str]
             "or the session expired. Your PAT may not bypass 2FA on this instance. "
             "Check Jira admin settings or create a new PAT with API access."
         )
+    except LostLoginError as e:
+        return False, str(e)
     except AuthenticationError:
         return False, "Authentication failed - invalid credentials or insufficient permissions"
     except Exception as e:

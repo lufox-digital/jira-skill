@@ -29,6 +29,7 @@ from lib.client import (
     AuthenticationError,
     CaptchaError,
     LazyJiraClient,
+    LostLoginError,
     SessionExpiredError,
     _sanitize_error,
 )
@@ -88,6 +89,9 @@ def _workflow_by_type(client, project_key: str) -> tuple[dict[str, str] | None, 
                 if type_id in names:
                     result[names[type_id]] = mapping["name"]
         return result, None
+    except LostLoginError:
+        # No statement about the rights or the scheme, so the move stops.
+        raise
     except AuthenticationError:
         return None, SCHEME_NO_RIGHTS
     except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -177,6 +181,9 @@ def _offered_statuses(client, issue_key: str, status: str) -> set[str] | None:
         if response.status_code != 200:
             return None
         targets = {((t.get("to") or {}).get("name")) for t in response.json().get("transitions", [])}
+    except LostLoginError:
+        # None would skip the workflow check, and the PUT would go out.
+        raise
     except (requests.RequestException, AuthenticationError, ValueError, AttributeError, TypeError):
         return None
     return {s for s in targets | {status} if s}
@@ -393,7 +400,7 @@ def move_issue(
             new_statuses = statuses.get(target_type)
             try:
                 after = None if unreadable else _offered_statuses(client, issue_key, refreshed_status)
-            except (SessionExpiredError, CaptchaError):
+            except (SessionExpiredError, CaptchaError, LostLoginError):
                 # The change stands; report it as unverified. Before the PUT
                 # these errors still abort through the handlers below.
                 after = None

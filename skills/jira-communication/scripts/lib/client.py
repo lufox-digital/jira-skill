@@ -4,6 +4,7 @@
 """Jira client initialization for CLI scripts."""
 
 import re
+import time
 from urllib.parse import unquote, urlparse, urlsplit
 
 import click
@@ -16,6 +17,7 @@ from .config import get_auth_mode, load_config, resolve_is_cloud, validate_confi
 from .errors import (  # noqa: F401  (re-exported)
     AuthenticationError,
     CaptchaError,
+    LostLoginError,
     UnsafeRequestPathError,
     _sanitize_error,
 )
@@ -262,6 +264,14 @@ class SessionExpiredError(Exception):
     """
 
 
+class AnonymousLoginPageError(SessionExpiredError, LostLoginError):
+    """Raised when a login page answers a request with a token as an anonymous one.
+
+    A 2FA add-on can do that, and so can Jira when it loses the login. Handlers
+    of both base classes catch it.
+    """
+
+
 def _check_captcha_challenge(response: Response, jira_url: str) -> None:
     """Check response for CAPTCHA challenge and raise exception if found.
 
@@ -442,7 +452,32 @@ def _check_request_url(url: str) -> None:
     raise UnsafeRequestPathError(f"Refusing request: the URL contains {reason}, check the issue key or id: {url}")
 
 
-def _patch_session_for_response_validation(client: Jira, jira_url: str) -> None:
+# Waits in seconds before a request is repeated because Jira lost its login.
+_LOST_LOGIN_WAITS = (1, 2)
+
+
+def _login_was_lost(method: str, response: Response) -> bool:
+    """Tell whether Jira handled a request with a token as an anonymous one.
+
+    Jira Server/DC before 9.12.26 and 10.1.2 drops the login of single requests
+    when it checks the tokens of several users at the same moment
+    (JRASERVER-76340). It names the user of each answer in X-AUSERNAME, also of
+    a 401.
+
+    An anonymous answer to a read can be incomplete. An anonymous 4xx to a write
+    did nothing. Any other answer to a write, and one that follows a redirect,
+    can stand for a write that Jira carried out, so it is never repeated.
+    """
+    if "X-Authentication-Denied-Reason" in response.headers:
+        return False
+    if response.headers.get("X-AUSERNAME") != "anonymous":
+        return False
+    if method.upper() in ("GET", "HEAD"):
+        return True
+    return 400 <= response.status_code < 500 and not response.history
+
+
+def _patch_session_for_response_validation(client: Jira, jira_url: str, token_auth: bool = False) -> None:
     """Patch the Jira client session to run response validation on every request.
 
     The atlassian-python-api library doesn't inspect responses for CAPTCHA
@@ -450,15 +485,37 @@ def _patch_session_for_response_validation(client: Jira, jira_url: str) -> None:
     wrap the session's request method to call _handle_response after each
     response is received.
 
+    With token_auth, a request whose login Jira lost is repeated first (see
+    _login_was_lost), and it is an error when the login stays lost: a read can
+    look complete and lack everything that needs a login. A request with files
+    is not repeated, because the first attempt has read them.
+
     Args:
         client: Jira client instance to patch
         jira_url: Base Jira URL for error messages
+        token_auth: True when the session sends a Personal Access Token
     """
     original_request = client._session.request
 
     def patched_request(method: str, url: str, *args, **kwargs) -> Response:
         _check_request_url(url)
+        waits = _LOST_LOGIN_WAITS if token_auth and not kwargs.get("files") else ()
         response = original_request(method, url, *args, **kwargs)
+        for wait in waits:
+            if not _login_was_lost(method, response):
+                break
+            response.close()
+            time.sleep(wait)
+            response = original_request(method, url, *args, **kwargs)
+        if token_auth and _login_was_lost(method, response):
+            try:
+                _check_session_expiry(response, url)
+            except SessionExpiredError as exc:
+                raise AnonymousLoginPageError(str(exc)) from exc
+            raise LostLoginError(
+                f"Jira answered as if no token was sent (HTTP {response.status_code}, X-AUSERNAME: anonymous). "
+                "Try again. If it stays, check your token and JIRA_URL."
+            )
         _handle_response(response, jira_url, url=url)
         return response
 
@@ -722,7 +779,7 @@ def get_jira_client(
         client._session.mount("http://", adapter)
 
         # Patch session to run response validation (CAPTCHA, authentication failures, session-expiry HTML pages)
-        _patch_session_for_response_validation(client, jira_url)
+        _patch_session_for_response_validation(client, jira_url, token_auth=auth_mode == "pat")
 
         return client
     except CaptchaError:

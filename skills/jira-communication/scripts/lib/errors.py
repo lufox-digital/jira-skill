@@ -41,6 +41,13 @@ class AuthenticationError(Exception):
     """
 
 
+class LostLoginError(AuthenticationError):
+    """Raised when Jira handled a request with a token as an anonymous one.
+
+    For a read with any status, and for a write that Jira refused with a 4xx.
+    """
+
+
 def _sanitize_error(message: str) -> str:
     """Remove potential credential fragments from error messages.
 

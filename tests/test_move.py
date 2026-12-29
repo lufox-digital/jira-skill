@@ -12,6 +12,7 @@ limitation and points the user at the UI Move action.
 import json
 from unittest import mock
 
+import pytest
 from conftest import load_script, make_mock_client, run_cli
 
 _mod = load_script("jira-move", "workflow")
@@ -81,6 +82,7 @@ def _gets(
     scheme_status: int = 403,
     scheme_raises: Exception | None = None,
     later_raises: Exception | None = None,
+    lost_login: str | None = None,
 ):
     """side_effect for client._session.get: statuses, scheme (or ``scheme_status``) and the issue's transition targets.
 
@@ -88,11 +90,15 @@ def _gets(
     ``auth_error`` names reads that raise AuthenticationError, as the client's response hook does
     on 401/403: "scheme", "transitions" (every read) or "later_transitions" (reads after the first).
     ``scheme_raises`` and ``later_raises`` raise any other exception from the scheme read or from
-    the transitions reads after the first.
+    the transitions reads after the first. ``lost_login`` names a read whose login Jira loses:
+    "scheme" or "transitions".
     """
     calls = {"transitions": 0}
+    path = {"scheme": "/workflowscheme/", "transitions": "/transitions"}.get(lost_login or "", "\0")
 
     def get(url, timeout=None):
+        if path in url:
+            raise _mod.LostLoginError("Jira answered as if no token was sent")
         if url.endswith("/statuses"):
             return _json_response([{"name": n, "statuses": [{"name": s} for s in ss]} for n, ss in statuses.items()])
         if "/rest/projectconfig/1/workflowscheme/" in url:
@@ -321,6 +327,21 @@ class TestWorkflowGuard:
         assert result.exit_code == 0, result.output
         assert "Could not verify that FX-1 runs the workflow of Sub: Bug" in result.output
         mc._session.put.assert_called_once()
+
+    @pytest.mark.parametrize("read", ["scheme", "transitions"])
+    @pytest.mark.parametrize("flags", [(), ("--assume-same-workflow",)])
+    def test_a_lost_login_before_the_change_sends_no_put(self, read, flags):
+        """A read that Jira answered as anonymous is no "unknown": the check would be skipped."""
+        mc = _make_mock_client()
+        mc.issue.side_effect = [_issue("Sub: Task"), _issue("Sub: Bug")]
+        mc._session.put.return_value = _put_response(204)
+        mc._session.get.side_effect = _gets(SAME_STATUSES, scheme=SAME_SCHEME, lost_login=read)
+
+        result, _ = _run(["issue", "FX-1", "FX", "--issue-type", "Sub: Bug", *flags], mc)
+
+        assert result.exit_code == 1, result.output
+        assert "as if no token was sent" in result.output
+        mc._session.put.assert_not_called()
 
     def test_type_missing_from_the_scheme_falls_back_to_status_sets(self):
         """A readable scheme that does not name one of the two types is no proof of the same workflow."""
@@ -556,6 +577,13 @@ class TestVerificationAfterTheChange:
         assert result.exit_code == 0, result.output
         assert "Could not verify that FX-1 runs the workflow of Sub: Bug" in result.output
         assert "Changed FX-1 type: Sub: Task → Sub: Bug" in result.output
+        mc._session.put.assert_called_once()
+
+    def test_lost_login_on_the_transitions_read_warns_and_keeps_the_change(self):
+        result, mc = self._change(_mod.LostLoginError("Jira answered as if no token was sent"))
+
+        assert result.exit_code == 0, result.output
+        assert "Could not verify that FX-1 runs the workflow of Sub: Bug" in result.output
         mc._session.put.assert_called_once()
 
     def test_captcha_on_the_transitions_read_warns_and_keeps_the_change(self):

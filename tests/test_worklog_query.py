@@ -294,6 +294,14 @@ class TestDetectTempo:
         mock_client._session.get.return_value = mock_response
         assert _mod.detect_tempo(mock_client) is True
 
+    def test_lost_login_is_not_a_missing_plugin(self):
+        # False would select the JQL backend, which cannot see Tempo-only worklogs.
+        mock_client = mock.MagicMock()
+        mock_client.url = "https://jira.example.com"
+        mock_client._session.get.side_effect = _mod.LostLoginError("lost")
+        with pytest.raises(_mod.LostLoginError):
+            _mod.detect_tempo(mock_client)
+
 
 class TestNormalizeTempoWorklog:
     """Test Tempo-to-Jira worklog normalization."""
