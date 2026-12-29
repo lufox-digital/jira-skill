@@ -28,6 +28,8 @@ PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${C
 
 Ten is the right default for grabbing a recent comment ID. It is the wrong default for answering a question about what a ticket says, and the difference is invisible in the answer: a busy ticket carries its decisions in the middle of its history, and the last ten comments are the part that agreed with you. When the read informs a claim — a QA verdict, a status report, "nobody mentioned X" — use `--limit 0`.
 
+Read the whole history before you diagnose a problem or give the ticket to an agent: the description, every comment and the attachments. An earlier comment can hold the cause, or a try that failed already.
+
 A truncated read now says so on **stderr** as well as in the table, so the notice survives a pipe and appears under `--json` and `--quiet` too. If you see `⚠ PROJ-123: showing 10 of 163 comments`, the answer you are about to give is based on 10.
 
 ### Never put a line filter between `list` and your eyes
