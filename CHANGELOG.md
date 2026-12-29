@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.1] - 2026-12-29
+
+### Changed
+
+- `jira-syntax`: the post depends on `validate-jira-syntax.sh` with `&&`, after the report was read once, because a warning leaves exit code 0.
+- `jira-communication`: the description names the scripts as the way for Jira Server/DC, no longer as a fallback after an Atlassian MCP server.
+- `comments.md`: read the description, every comment and the attachments before a diagnosis or before an agent gets the ticket.
+
 ## [5.6.0] - 2026-12-28
 
 ### Added
@@ -1168,7 +1176,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/lufox-digital/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.6.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.6.1...HEAD
+[5.6.1]: https://github.com/lufox-digital/jira-skill/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/lufox-digital/jira-skill/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/lufox-digital/jira-skill/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/lufox-digital/jira-skill/compare/v5.4.5...v5.5.0
