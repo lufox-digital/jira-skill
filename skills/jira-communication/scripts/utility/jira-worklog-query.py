@@ -25,6 +25,7 @@ from datetime import date, timedelta
 
 import click
 from lib.client import LazyJiraClient
+from lib.errors import LostLoginError
 from lib.jql import jql_escape
 from lib.output import comment_to_text, error, format_json, warning
 
@@ -270,12 +271,15 @@ def detect_tempo(client) -> bool:
     endpoint anyway, and a 5xx means Jira/Tempo is unhealthy — all treated as "not
     available" so we don't select the Tempo backend only to fail on the real query.
     Anything else (200, 400, 405, …) means the plugin is present and reachable.
+    A lost login says nothing about the plugin, so it is raised.
     """
     try:
         base_url = client.url.rstrip("/")
         url = f"{base_url}/rest/tempo-timesheets/4/worklogs"
         response = client._session.get(url, timeout=5)
         return response.status_code < 500 and response.status_code not in (401, 403, 404)
+    except LostLoginError:
+        raise
     except Exception:
         return False
 

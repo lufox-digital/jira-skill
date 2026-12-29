@@ -129,6 +129,24 @@ A symlinked file is edited at its target, and the backup (which holds the token)
 1. Create PAT in Jira: Profile → Personal Access Tokens
 2. Use only `JIRA_PERSONAL_TOKEN`, not username/password
 
+### "Jira answered as if no token was sent"
+
+**Cause**: Jira handled the request as an anonymous one (response header `X-AUSERNAME: anonymous`). One of these is true:
+
+- The token is invalid or has expired.
+- A redirect or a proxy removed the token.
+- Jira lost the login of this request. Jira Server/DC before 9.12.26 and 10.1.2 does that when it checks the tokens of several users at the same moment ([JRASERVER-76340](https://jira.atlassian.com/browse/JRASERVER-76340)).
+
+The client repeats such a request twice, after 1 and 2 seconds, before it reports the error. It never repeats a write that Jira carried out, or an upload. Attachment downloads and the markup preview do not repeat a request.
+
+**Fix**:
+1. Run `jira-validate.py`. When it succeeds, Jira lost the login: run the command again, and start fewer calls at once
+2. When it fails, check that `JIRA_URL` is the final address, without a redirect. If you changed it, run `jira-validate.py` again
+3. When it still fails, create a new PAT
+4. When the new PAT fails too, ask the administrator whether a proxy removes the `Authorization` header
+
+To end the lost logins for good, update Jira to 9.12.26 or a later 9.12 version, or to 10.1.2 or later.
+
 ### "403 Forbidden"
 
 **Cause**: Valid auth but no permission.

@@ -32,7 +32,8 @@ MAX_TERMS = 10
 # One shared word is noise: a product or domain name occurs in many issues.
 MIN_SHARED = 2
 MIN_LENGTH = 4
-# Seconds for a request of this search, sent once. The client's usual 30 seconds,
+# Seconds for a request of this search, sent once (up to three times when Jira
+# loses the login). The client's usual 30 seconds,
 # three retries and a server's Retry-After can keep a create waiting for minutes,
 # longer than a caller may wait, and the issue would never be created.
 TIMEOUT = 10
@@ -134,7 +135,7 @@ def rank_hits(terms: list[str], issues: list, limit: int = SHOWN) -> list[dict]:
 
 @contextmanager
 def _short_request(client):
-    """Send each request of the search once, for at most TIMEOUT seconds, then restore the client."""
+    """Limit each request of the search to TIMEOUT seconds, without retries of a slow or busy server."""
     if isinstance(client, LazyJiraClient):
         client = client._ensure_client()
     adapters = list(client._session.adapters.values())
