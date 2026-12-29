@@ -156,6 +156,7 @@ uv run scripts/workflow/jira-create.py issue PROJ "Fix bug" --type Bug --priorit
 | `jira-fields.py` | search, list | Find field IDs |
 | `jira-user.py` | me, get | User information |
 | `jira-link.py` | create, list-types | Issue linking |
+| `jira-feedback.py` | (none) | Comments of other people since a date, open questions |
 
 ## Common Options
 

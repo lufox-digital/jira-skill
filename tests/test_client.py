@@ -307,6 +307,22 @@ class TestLazyJiraClientJqlOverride:
         finally:
             patcher.stop()
 
+    def test_cloud_page_with_a_token_but_without_is_last_is_not_the_last(self):
+        """A missing isLast must not end the drain while Cloud still hands out a token."""
+        lazy, _, patcher = self._make_lazy(
+            cloud=True,
+            pages=[
+                {"issues": [{"key": "X-1"}], "nextPageToken": "tok-1"},
+                {"issues": [{"key": "X-2"}]},
+            ],
+        )
+        try:
+            result = lazy.jql("project = FOO", limit=10)
+            assert [i["key"] for i in result["issues"]] == ["X-1", "X-2"]
+            assert result["total"] == 2
+        finally:
+            patcher.stop()
+
     def test_cloud_synthesizes_sentinel_total_when_more_pages_exist(self):
         """When the drain stops at the window with isLast=False, total signals 'more exist'."""
         lazy, _, patcher = self._make_lazy(

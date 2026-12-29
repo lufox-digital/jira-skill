@@ -38,6 +38,7 @@ _weblink_mod = load_script("jira-weblink", "utility")
 _watchers_mod = load_script("jira-watchers", "utility")
 _version_mod = load_script("jira-version", "workflow")
 _qa_gather_mod = load_script("jira-qa-gather", "utility")
+_feedback_mod = load_script("jira-feedback", "utility")
 _move_mod = load_script("jira-move", "workflow")
 _tempo_account_mod = load_script("tempo-account", "workflow")
 
@@ -123,6 +124,10 @@ class TestHelpOutput:
     def test_qa_gather_help(self):
         output = self._run_help(_qa_gather_mod.cli)
         assert "qa" in output.lower() or "review" in output.lower() or "gather" in output.lower()
+
+    def test_feedback_help(self):
+        output = self._run_help(_feedback_mod.cli)
+        assert "--since" in output
 
     def test_qa_gather_rejects_zero_window(self):
         runner = click.testing.CliRunner()
