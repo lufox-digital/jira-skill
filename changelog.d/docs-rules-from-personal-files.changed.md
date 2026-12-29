@@ -1,0 +1,1 @@
+- `comments.md`: read the description, every comment and the attachments before a diagnosis or before an agent gets the ticket.
