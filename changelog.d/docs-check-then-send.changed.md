@@ -1,0 +1,2 @@
+- `jira-syntax`: the post depends on `validate-jira-syntax.sh` with `&&`, after the report was read once, because a warning leaves exit code 0.
+- `jira-communication`: the description names the scripts as the way for Jira Server/DC, no longer as a fallback after an Atlassian MCP server.
