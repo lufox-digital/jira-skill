@@ -91,7 +91,7 @@ If multiple profiles claim the same project prefix, the script raises an error a
 ## Migration and Management
 
 - **`--migrate`**: Use `jira-setup.py --migrate` to convert an existing `~/.env.jira` file into a profile in `~/.jira/profiles.json`.
-- **`--all-profiles`**: Use `jira-validate.py --all-profiles` to validate all configured profiles at once.
+- **`--all-profiles`**: Use `jira-validate.py --all-profiles` to check the configuration of every profile and whether its server answers. It sends no token, so it shows `OK` for an expired one. Check a token with `jira-validate.py --profile NAME`.
 
 ## Fallback Behavior
 

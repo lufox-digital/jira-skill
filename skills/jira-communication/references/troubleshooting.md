@@ -140,10 +140,11 @@ A symlinked file is edited at its target, and the backup (which holds the token)
 The client repeats such a request twice, after 1 and 2 seconds, before it reports the error. It never repeats a write that Jira carried out, or an upload. Attachment downloads and the markup preview do not repeat a request.
 
 **Fix**:
-1. Run `jira-validate.py`. When it succeeds, Jira lost the login: run the command again, and start fewer calls at once
-2. When it fails, check that `JIRA_URL` is the final address, without a redirect. If you changed it, run `jira-validate.py` again
-3. When it still fails, create a new PAT
-4. When the new PAT fails too, ask the administrator whether a proxy removes the `Authorization` header
+1. Find out whether the command changed something: the output reports it as created, deleted or restored, or with `--json` it holds a new issue or project key. Then do not repeat the command. Do only the part that failed: the step that the warning names, or every row of a list that the output does not report as created or deleted
+2. When nothing changed, run the same command again after 10 seconds, and start fewer calls at once. When it succeeds, Jira had lost the login, and nothing is wrong with the token
+3. When it fails again with this message, check that the Jira URL of the profile or the env file is the final address, without a redirect. If you changed it, run the command again
+4. When it still fails, create a new PAT
+5. When the new PAT fails too, ask the administrator whether a proxy removes the `Authorization` header
 
 To end the lost logins for good, update Jira to 9.12.26 or a later 9.12 version, or to 10.1.2 or later.
 
