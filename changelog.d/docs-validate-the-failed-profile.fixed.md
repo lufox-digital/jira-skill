@@ -1,1 +1,0 @@
-- **The steps for "Jira answered as if no token was sent" start with the failed command itself.** They started with `jira-validate.py`, which can check another profile than the failed command, so an expired token looked like a login that Jira lost. The text on `--all-profiles` says that it sends no token.

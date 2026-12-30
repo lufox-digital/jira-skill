@@ -1,1 +1,0 @@
-- **A search on Jira Cloud no longer ends early when a page has a token for the next page but no `isLast`.** Such a page counted as the last one, so the result was short without a warning.

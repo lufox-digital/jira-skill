@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.0] - 2026-12-30
+
+### Added
+
+- **`jira-feedback.py` lists what other people wrote on the tickets of a JQL query since a date.** Each comment comes with your own comment before it, and a second list holds the questions after which no comment of yours follows. When Jira returns fewer issues or comments than it counts, the script fails and prints no list. `--write-feedback` writes the file that the retro skill reads.
+
+### Fixed
+
+- **A search on Jira Cloud no longer ends early when a page has a token for the next page but no `isLast`.** Such a page counted as the last one, so the result was short without a warning.
+- **The text on `jira-validate.py --all-profiles` says that it sends no token.** It shows `OK` for a profile with an expired token too. `jira-validate.py --profile NAME` checks the token.
+- **The client repeats a request when Jira loses its login.** Jira Server/DC before 9.12.26 and 10.1.2 answers single requests as an anonymous visitor when it checks the tokens of several users at once ([JRASERVER-76340](https://jira.atlassian.com/browse/JRASERVER-76340)). With a Personal Access Token, the client repeats such a request twice, except an upload and a write that Jira carried out. When the login stays lost, the command fails with a message that says so; before, a search could return a list that looked complete.
+
 ## [5.6.1] - 2026-12-29
 
 ### Changed
@@ -1176,7 +1188,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/lufox-digital/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.6.1...HEAD
+[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.7.0...HEAD
+[5.7.0]: https://github.com/lufox-digital/jira-skill/compare/v5.6.1...v5.7.0
 [5.6.1]: https://github.com/lufox-digital/jira-skill/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/lufox-digital/jira-skill/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/lufox-digital/jira-skill/compare/v5.5.0...v5.5.1
