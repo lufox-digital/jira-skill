@@ -140,8 +140,8 @@ A symlinked file is edited at its target, and the backup (which holds the token)
 The client repeats such a request twice, after 1 and 2 seconds, before it reports the error. It never repeats a write that Jira carried out, or an upload. Attachment downloads and the markup preview do not repeat a request.
 
 **Fix**:
-1. Run `jira-validate.py`. When it succeeds, Jira lost the login: run the command again, and start fewer calls at once
-2. When it fails, check that `JIRA_URL` is the final address, without a redirect. If you changed it, run `jira-validate.py` again
+1. When the output also reports something as created, deleted or restored, do not repeat the whole command: do only the part that failed. For a list of links, that is `jira-link.py bulk-create` with `--skip-existing` or `bulk-delete` with `--continue-on-error`. In every other case, run the same command again after 10 seconds, and start fewer calls at once. When it succeeds, Jira had lost the login, and nothing is wrong with the token
+2. When it fails again with this message, check that the Jira URL of the profile or the env file is the final address, without a redirect. If you changed it, run the command again
 3. When it still fails, create a new PAT
 4. When the new PAT fails too, ask the administrator whether a proxy removes the `Authorization` header
 
