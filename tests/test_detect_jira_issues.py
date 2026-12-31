@@ -130,6 +130,11 @@ class TestExtractIssueKeysDenylist:
     def test_number_holding_a_zero_still_detected(self, token):
         assert extract_issue_keys(token) == [token]
 
+    def test_overlong_number_keeps_the_other_keys(self):
+        # More digits than int() converts from a string in one call.
+        token = "AB-" + "1" * 5000
+        assert extract_issue_keys(f"{token} and HSM-12") == [token, "HSM-12"]
+
     def test_placeholder_filtered_from_url_too(self):
         """The PROJ-123 placeholder is filtered even inside a Jira /browse/ URL."""
         assert extract_issue_keys("https://jira.example.com/browse/PROJ-123") == []

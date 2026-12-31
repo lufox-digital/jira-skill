@@ -129,7 +129,7 @@ def _is_jira_key(key: str) -> bool:
     if key in PLACEHOLDER_KEYS:
         return False
     prefix, number = key.rsplit("-", 1)
-    return int(number) != 0 and prefix not in NON_JIRA_KEY_PREFIXES
+    return any(map(int, number)) and prefix not in NON_JIRA_KEY_PREFIXES
 
 
 def extract_issue_keys(text: str) -> list[str]:
