@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-31
+
+### Added
+
+- **`jira-feedback.py --own-comments` lists the comments under your own account that `jira-comment.py` did not mark.** When a person and an agent write under one account, the objection of the person counts as your own comment and was in no list. `jira-comment.py add` now puts a mark (a comment property that the web page does not show) on each comment that it posts, and the option leaves the marked comments out. A listed comment can still be the work of an agent: comments from before this version, from `jira-transition.py` and from other tools have no mark. Without the option the last line says how many comments of your own account it left out. `--json` holds the counts in `own_comment_count` and `marked_comment_count`.
+
 ## [5.7.0] - 2026-12-30
 
 ### Added
@@ -1188,7 +1194,8 @@ First stable release providing comprehensive Jira integration through Claude Cod
 - [Claude Code Marketplace](https://github.com/lufox-digital/claude-code-marketplace)
 - [Jira Wiki Markup Reference](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all)
 
-[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.7.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/jira-skill/compare/v5.8.0...HEAD
+[5.8.0]: https://github.com/lufox-digital/jira-skill/compare/v5.7.0...v5.8.0
 [5.7.0]: https://github.com/lufox-digital/jira-skill/compare/v5.6.1...v5.7.0
 [5.6.1]: https://github.com/lufox-digital/jira-skill/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/lufox-digital/jira-skill/compare/v5.5.1...v5.6.0
