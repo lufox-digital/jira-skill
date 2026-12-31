@@ -35,6 +35,7 @@ if _lib_path.exists():
 import click
 from lib.client import LazyJiraClient, _sanitize_error, fetch_comments_paginated
 from lib.comment_mark import has_mark
+from lib.credentials import mask_credentials
 from lib.output import comment_to_text, error, format_json, warning
 from lib.users import extract_mentions, is_cloud_client, person_label
 
@@ -104,6 +105,8 @@ def read_issues(client, jql: str, since: datetime) -> list[dict]:
 def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
     """Return every comment of the issue in the order of time, or raise.
 
+    The body is the text that is printed later, and a value that looks like a
+    credential is masked in it: the output goes into transcripts and files.
     ``with_marks`` reads the comment properties too, with an extra request for the issue.
     """
     block = (issue.get("fields") or {}).get("comment") or {}
@@ -118,6 +121,7 @@ def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
         raise IncompleteError(f"{issue['key']}: read {len(comments)} of {total} comments.")
     if with_marks and any("properties" not in c for c in comments):
         raise IncompleteError(f"{issue['key']}: this Jira returns no comment properties, --own-comments needs them.")
+    comments = [c | {"body": mask_credentials(printable(comment_to_text(c.get("body"))))} for c in comments]
     return sorted(comments, key=created_at)
 
 
@@ -269,7 +273,8 @@ def printable(text: str | None) -> str:
 
 
 def one_line(text: str | None) -> str:
-    return " ".join(printable(text).split())
+    """Join the lines, and mask again: a label and its value can come together here."""
+    return mask_credentials(" ".join(printable(text).split()))
 
 
 def feedback_document(records: list[dict], base_url: str) -> dict:

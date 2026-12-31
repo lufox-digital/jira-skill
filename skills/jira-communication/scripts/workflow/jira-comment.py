@@ -26,6 +26,7 @@ import click
 from lib.changelog import parse_jira_datetime
 from lib.client import LazyJiraClient, _sanitize_error, fetch_comments_paginated
 from lib.comment_mark import set_mark
+from lib.credentials import find_credentials
 from lib.input import read_stdin_utf8
 from lib.markup_cli import MarkupGates, guard_wiki_markup, markup_options
 from lib.output import error, extract_adf_text, format_output, success, warning
@@ -74,6 +75,28 @@ def _read_comment_text(comment_text: str, usage: str) -> str:
         sys.exit(1)
 
     return comment_text
+
+
+def _check_credentials(text: str, force: bool) -> None:
+    """Refuse a text with a value that looks like a credential, unless forced.
+
+    Everybody who can see the issue can read the comment, and Jira sends it by
+    mail. This runs before the markup gates, because they quote lines of the text.
+    """
+    findings = find_credentials(text)
+    if not findings:
+        return
+    places = "\n  ".join(str(finding) for finding in findings)
+    if force:
+        warning(f"The comment holds a value that looks like a credential:\n  {places}")
+        return
+    error(
+        f"Not posted: the comment holds a value that looks like a credential:\n  {places}",
+        suggestion="Store the value in the password manager and name the place in the comment. "
+        "When it is no credential, run the command with --force --dry-run to see the markup findings too, "
+        "then post with --force.",
+    )
+    sys.exit(1)
 
 
 DRY_RUN_HELP = "Print the comment as it would be posted, after the escape and the lint, without posting it"
@@ -226,6 +249,9 @@ def add(
     separate user lookup is needed; an unknown username aborts with
     suggestions (skip with --no-verify-mentions).
 
+    A value that looks like a credential (a labelled password, a token in a
+    known format, a private key) is refused, also with --dry-run; --force posts it.
+
     --visibility restricts who can read the comment: role:<project role>
     (e.g. role:Developers) or group:<group>. You must be in that role or
     group yourself, or Jira refuses the comment. Check that the people who
@@ -253,6 +279,7 @@ def add(
     client = ctx.obj["client"]
 
     comment_text = _read_comment_text(comment_text, "Usage: cat comment.txt | jira-comment add PROJ-123 -")
+    _check_credentials(comment_text, gates.force)
 
     comment_text = guard_wiki_markup(
         comment_text,
@@ -331,6 +358,9 @@ def edit(
     deliberate strikethrough also needs --force, because the lint and the render
     check each still refuse the span.
 
+    A value that looks like a credential is refused, also with --dry-run;
+    --force posts it.
+
     --dry-run prints the new text exactly as it would be posted and changes
     nothing; the render preview and the mention lookup are skipped.
 
@@ -348,6 +378,7 @@ def edit(
     client = ctx.obj["client"]
 
     comment_text = _read_comment_text(comment_text, "Usage: cat comment.txt | jira-comment edit PROJ-123 12345 -")
+    _check_credentials(comment_text, gates.force)
 
     comment_text = guard_wiki_markup(
         comment_text,
