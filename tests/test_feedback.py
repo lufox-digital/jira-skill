@@ -74,11 +74,14 @@ class Server:
 
     def get(self, path, params):
         key = path.removeprefix("rest/api/2/issue/").removesuffix("/comment")
-        if params.get("expand") == "properties":
+        expanded = params.get("expand") == "properties"
+        if expanded and key not in self.comments:
             block = next(i for i in self.issues if i["key"] == key)["fields"]["comment"]
-            return {"comments": [{"properties": []} | c for c in block["comments"]], "total": block["total"]}
-        found = self.comments[key]
-        return {"comments": found[params["startAt"] :], "total": found.total}
+            found, total = block["comments"], block["total"]
+        else:
+            found, total = self.comments[key], self.comments[key].total
+        page = found[params["startAt"] :]
+        return {"comments": [{"properties": []} | c for c in page] if expanded else page, "total": total}
 
 
 class Comments(list):
@@ -421,6 +424,15 @@ def test_our_own_comments_are_listed_on_request():
     assert [(c["key"], len(c["body"])) for c in result["own_comments"]] == [("PROJ-1", 309), ("PROJ-2", 18)]
     assert result["own_comment_count"] == 2
     assert [c["author"] for c in result["comments"]] == ["anna"]
+
+
+def test_our_own_comment_behind_the_cut_of_the_search_is_listed():
+    every = Comments(comment(n, ME if n in (50, 63) else ANNA, "12-20", f"Comment {n}") for n in range(1, 64))
+    every.total = 63
+    server = Server(issue(1, *every[:50], total=63), comments={"PROJ-1": every})
+    result = as_json(server, "--own-comments")
+    assert [c["body"] for c in result["own_comments"]] == ["Comment 50", "Comment 63"]
+    assert len(result["comments"]) == 61
 
 
 def test_the_list_of_our_own_comments_names_the_account():
