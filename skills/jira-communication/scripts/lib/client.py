@@ -100,7 +100,9 @@ def resolve_assignee(client, identifier: str) -> dict:
     return {"name": identifier}
 
 
-def fetch_comments_paginated(client, issue_key: str, page_size: int = 100) -> tuple[list[dict], int | None]:
+def fetch_comments_paginated(
+    client, issue_key: str, page_size: int = 100, expand: str | None = None
+) -> tuple[list[dict], int | None]:
     """Fetch all comments for an issue, paginating through Jira's REST endpoint.
 
     The embedded ``fields.comment.comments`` block on an issue payload is
@@ -111,7 +113,10 @@ def fetch_comments_paginated(client, issue_key: str, page_size: int = 100) -> tu
 
     Returns ``(comments, total)`` where ``total`` is the Jira-reported total
     if available, or ``None`` if the server omits it.
+
+    ``expand`` goes to Jira as it is, for example ``properties``.
     """
+    extra = {"expand": expand} if expand else {}
     comments: list[dict] = []
     start_at = 0
     total: int | None = None
@@ -119,7 +124,7 @@ def fetch_comments_paginated(client, issue_key: str, page_size: int = 100) -> tu
         payload = (
             client.get(
                 f"rest/api/2/issue/{issue_key}/comment",
-                params={"startAt": start_at, "maxResults": page_size},
+                params={"startAt": start_at, "maxResults": page_size, **extra},
             )
             or {}
         )

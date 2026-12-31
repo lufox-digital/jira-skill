@@ -25,6 +25,7 @@ if _lib_path.exists():
 import click
 from lib.changelog import parse_jira_datetime
 from lib.client import LazyJiraClient, _sanitize_error, fetch_comments_paginated
+from lib.comment_mark import set_mark
 from lib.input import read_stdin_utf8
 from lib.markup_cli import MarkupGates, guard_wiki_markup, markup_options
 from lib.output import error, extract_adf_text, format_output, success, warning
@@ -106,6 +107,20 @@ def _add_dry_run_record(issue_key: str, body: str, visibility: dict | None) -> d
     if visibility:
         record["visibility"] = visibility
     return record
+
+
+def _mark(client, result: dict) -> None:
+    """Mark the new comment as written by this script; a failure is only a warning.
+
+    The comment is posted already. An error here would make a caller post it again.
+    """
+    try:
+        set_mark(client, result["id"])
+    except Exception as e:
+        warning(
+            "The comment is posted, do not post it again. Only its mark for jira-feedback.py could not be set, "
+            f"for example because the account must not edit its own comments: {_sanitize_error(str(e))}"
+        )
 
 
 def _print_dry_run(ctx, headline: str, intro: str, record: dict) -> None:
@@ -263,6 +278,7 @@ def add(
         # Only pass visibility when set: without the option the call is exactly what it was.
         extra = {"visibility": visibility} if visibility else {}
         result = client.issue_add_comment(issue_key, comment_text, **extra)
+        _mark(client, result)
 
         if ctx.obj["quiet"]:
             print(result.get("id", "ok"))

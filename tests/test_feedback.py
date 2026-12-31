@@ -73,8 +73,15 @@ class Server:
         return {"issues": self.issues[start:end], "total": self.total}
 
     def get(self, path, params):
-        found = self.comments[path.removeprefix("rest/api/2/issue/").removesuffix("/comment")]
-        return {"comments": found[params["startAt"] :], "total": found.total}
+        key = path.removeprefix("rest/api/2/issue/").removesuffix("/comment")
+        expanded = params.get("expand") == "properties"
+        if expanded and key not in self.comments:
+            block = next(i for i in self.issues if i["key"] == key)["fields"]["comment"]
+            found, total = block["comments"], block["total"]
+        else:
+            found, total = self.comments[key], self.comments[key].total
+        page = found[params["startAt"] :]
+        return {"comments": [{"properties": []} | c for c in page] if expanded else page, "total": total}
 
 
 class Comments(list):
@@ -395,7 +402,7 @@ def test_our_own_comments_are_counted_when_they_are_not_listed():
     server = Server(issue(1, comment(1, ME, "11-30", "Too old."), comment(2, ME, "12-04", "Wrong. We want it.")))
     out = run(server).stdout
     assert "Wrong. We want it." not in out
-    assert "1 comment under your own account not listed, --own-comments shows it" in out
+    assert "1 comment under your own account not listed, --own-comments shows those without the mark" in out
     result = as_json(server)
     assert (result["own_comment_count"], result["own_comments"]) == (1, None)
 
@@ -406,7 +413,7 @@ def test_our_own_comments_are_listed_on_request():
         issue(2, comment(3, ANNA, "12-04", "Fine."), comment(4, ME, "12-05", "Wrong. We want it.")),
     )
     out = run(server, "--own-comments").stdout
-    listed = out[out.index("Comments under your own account: 2") :]
+    listed = out[out.index("Comments under your own account without the mark of jira-comment.py: 2") :]
     assert "PROJ-1 [Open] 2026-12-04T10:00 Robin Example (me)\n    h4. Done xxx" in listed
     assert "[109 more characters, --json has all]" in listed
     assert "PROJ-2 [Open] 2026-12-05T10:00 Robin Example (me)\n    Wrong. We want it." in listed
@@ -417,6 +424,15 @@ def test_our_own_comments_are_listed_on_request():
     assert [(c["key"], len(c["body"])) for c in result["own_comments"]] == [("PROJ-1", 309), ("PROJ-2", 18)]
     assert result["own_comment_count"] == 2
     assert [c["author"] for c in result["comments"]] == ["anna"]
+
+
+def test_our_own_comment_behind_the_cut_of_the_search_is_listed():
+    every = Comments(comment(n, ME if n in (50, 63) else ANNA, "12-20", f"Comment {n}") for n in range(1, 64))
+    every.total = 63
+    server = Server(issue(1, *every[:50], total=63), comments={"PROJ-1": every})
+    result = as_json(server, "--own-comments")
+    assert [c["body"] for c in result["own_comments"]] == ["Comment 50", "Comment 63"]
+    assert len(result["comments"]) == 61
 
 
 def test_the_list_of_our_own_comments_names_the_account():
@@ -432,7 +448,7 @@ def test_quiet_says_that_our_own_comments_are_left_out():
     server = Server(issue(1, comment(1, ME, "12-04", "Wrong.")))
     result = run(server, "--quiet")
     assert result.stdout == ""
-    assert "1 comment under your own account not listed, --own-comments instead of --quiet shows it" in result.stderr
+    assert "1 comment under your own account not listed, --own-comments instead of --quiet shows" in result.stderr
     both = run(server, "--quiet", "--own-comments")
     assert both.exit_code == 2
     assert "leave out one of the two" in both.stderr

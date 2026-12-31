@@ -24,6 +24,7 @@ def _post(argv):
     with (
         mock.patch.object(lib_client, "get_jira_client", return_value=real),
         mock.patch.object(Jira, "post", return_value={"id": "10001"}) as post,
+        mock.patch.object(Jira, "put"),
         mock.patch.object(module, "check_mentions_cli", return_value=None),
     ):
         result = click.testing.CliRunner().invoke(module.cli, argv)

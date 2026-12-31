@@ -290,7 +290,9 @@ def download(ctx, attachment_url: str, output_file: str):
 
     ATTACHMENT_URL: Full URL or attachment ID/content path
 
-    OUTPUT_FILE: Output file path
+    OUTPUT_FILE: Output file path inside the working directory. For another
+    directory, change into it first. Pass --profile then, when a .jira-profile
+    file selected the profile until now: it is read from the working directory.
 
     Examples:
 
