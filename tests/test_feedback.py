@@ -391,6 +391,57 @@ def test_the_text_output_names_what_it_read():
     assert "2 issues read, 1 comment of other people, 1 of bots left out" in out
 
 
+def test_our_own_comments_are_counted_when_they_are_not_listed():
+    server = Server(issue(1, comment(1, ME, "11-30", "Too old."), comment(2, ME, "12-04", "Wrong. We want it.")))
+    out = run(server).stdout
+    assert "Wrong. We want it." not in out
+    assert "1 comment under your own account not listed, --own-comments shows it" in out
+    result = as_json(server)
+    assert (result["own_comment_count"], result["own_comments"]) == (1, None)
+
+
+def test_our_own_comments_are_listed_on_request():
+    server = Server(
+        issue(1, comment(1, ME, "11-30", "Too old."), comment(2, ME, "12-04", "h4. Done\n" + "x" * 300)),
+        issue(2, comment(3, ANNA, "12-04", "Fine."), comment(4, ME, "12-05", "Wrong. We want it.")),
+    )
+    out = run(server, "--own-comments").stdout
+    listed = out[out.index("Comments under your own account: 2") :]
+    assert "PROJ-1 [Open] 2026-12-04T10:00 Robin Example (me)\n    h4. Done xxx" in listed
+    assert "[109 more characters, --json has all]" in listed
+    assert "PROJ-2 [Open] 2026-12-05T10:00 Robin Example (me)\n    Wrong. We want it." in listed
+    assert "https://jira.example.com/browse/PROJ-2?focusedCommentId=4#comment-4" in listed
+    assert "Too old." not in out
+    assert "not listed" not in out
+    result = as_json(server, "--own-comments")
+    assert [(c["key"], len(c["body"])) for c in result["own_comments"]] == [("PROJ-1", 309), ("PROJ-2", 18)]
+    assert result["own_comment_count"] == 2
+    assert [c["author"] for c in result["comments"]] == ["anna"]
+
+
+def test_the_list_of_our_own_comments_names_the_account():
+    server = Server(issue(1, comment(1, ME, "12-04", ""), comment(2, BOB, "12-05", "Wrong.")))
+    out = run(server, "--own-comments", "--self", "bob").stdout
+    assert "2026-12-04T10:00 Robin Example (me)\n    (empty)\n" in out
+    assert "2026-12-05T10:00 Bob Third (bob)\n    Wrong.\n" in out
+    result = as_json(server, "--own-comments", "--self", "bob")
+    assert [c["author"] for c in result["own_comments"]] == ["me", "bob"]
+
+
+def test_quiet_says_that_our_own_comments_are_left_out():
+    server = Server(issue(1, comment(1, ME, "12-04", "Wrong.")))
+    result = run(server, "--quiet")
+    assert result.stdout == ""
+    assert "1 comment under your own account not listed, --own-comments instead of --quiet shows it" in result.stderr
+    both = run(server, "--quiet", "--own-comments")
+    assert both.exit_code == 2
+    assert "leave out one of the two" in both.stderr
+
+
+def test_nothing_is_said_about_our_own_comments_when_there_are_none():
+    assert "own account" not in run(Server(issue(1, comment(1, ANNA, "12-04", "a")))).stdout
+
+
 def test_quiet_prints_the_keys_with_feedback():
     server = Server(issue(1, comment(1, ANNA, "12-04", "a"), comment(2, ANNA, "12-05", "b")), issue(2))
     assert run(server, "--quiet").stdout == "PROJ-1\n"
