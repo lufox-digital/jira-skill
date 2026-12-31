@@ -28,11 +28,12 @@ PERSON = "That is not what the ticket asks for: the last point is still open"
 
 
 def add(*options, put=None):
-    """Run ``jira-comment add`` with the real client; only the two requests are fake."""
+    """Run ``jira-comment add`` with the real client; only its requests are fake."""
     module = load_script("jira-comment", "workflow")
     real = Jira(url="https://jira.example.com", token="dummy", cloud=False)
     with (
         mock.patch.object(sys.modules["lib.client"], "get_jira_client", return_value=real),
+        mock.patch.object(Jira, "get", return_value={"key": "PROJ-1", "fields": {}}),
         mock.patch.object(Jira, "post", return_value={"id": "10001"}),
         mock.patch.object(Jira, "put", side_effect=put) as put_mock,
         mock.patch.object(module, "check_mentions_cli", return_value=None),
