@@ -1,0 +1,1 @@
+- **`jira-feedback.py --own-comments` lists the comments under your own account too.** When a person and an agent write under one account, the objection of the person counts as your own comment and was in no list. Without the option the last line now says how many comments of your own account it left out. `--json` holds the count in `own_comment_count`.

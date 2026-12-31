@@ -39,8 +39,10 @@ from lib.users import extract_mentions, is_cloud_client, person_label
 
 PAGE_SIZE = 100
 FIELDS = ["summary", "status", "assignee", "comment"]
-# Longest part of your own comment that the text output shows.
+# Longest part of your own comment that the text output shows, before a comment of others
+# and in the list of your own comments.
 OWN_LENGTH = 700
+OWN_LIST_LENGTH = 200
 # The reader of the feedback file takes no larger one.
 MAX_FILE_BYTES = 10 * 1024 * 1024
 
@@ -171,34 +173,35 @@ class Accounts:
         return [line.strip() for line in text.splitlines() if "?" in _INLINE_RE.sub("", line)]
 
 
+def sort_comments(comments: list[dict], url: str, accounts: Accounts, since: datetime) -> tuple[list, list]:
+    """The comments of others since the date with ours around them, and our own since the date."""
+    entries, own_entries, own_before = [], [], None
+    for comment in comments:
+        author, kind = comment.get("author"), accounts.kind(comment.get("author"))
+        recent = created_at(comment) >= since
+        entry = {
+            "author": author_name(author),
+            "author_label": person_label(author),
+            "created": comment["created"],
+            "url": f"{url}?focusedCommentId={comment['id']}#comment-{comment['id']}",
+            "body": comment_to_text(comment.get("body")),
+        }
+        if kind == "self":
+            own_before = {"created": entry["created"], "body": entry["body"]}
+            own_entries += [entry] if recent else []
+            for earlier in entries:
+                earlier["own_after"] = own_before
+        elif recent:
+            entries.append(entry | {"author_class": kind, "own_before": own_before, "own_after": None})
+    return entries, own_entries
+
+
 def collect(client, issues: list[dict], accounts: Accounts, since: datetime) -> list[dict]:
     """One record per issue: its comments of others since the date, and ours around them."""
     records = []
     for issue in issues:
-        comments = read_comments(client, issue)
         url = f"{client.url.rstrip('/')}/browse/{issue['key']}"
-        entries, own_before, own_count = [], None, 0
-        for comment in comments:
-            author, body = comment.get("author"), comment_to_text(comment.get("body"))
-            recent = created_at(comment) >= since
-            if accounts.kind(author) == "self":
-                own_before = {"created": comment["created"], "body": body}
-                own_count += recent
-                for entry in entries:
-                    entry["own_after"] = own_before
-            elif recent:
-                entries.append(
-                    {
-                        "author": author_name(author),
-                        "author_label": person_label(author),
-                        "author_class": accounts.kind(author),
-                        "created": comment["created"],
-                        "url": f"{url}?focusedCommentId={comment['id']}#comment-{comment['id']}",
-                        "body": body,
-                        "own_before": own_before,
-                        "own_after": None,
-                    }
-                )
+        entries, own_entries = sort_comments(read_comments(client, issue), url, accounts, since)
         fields = issue.get("fields") or {}
         records.append(
             {
@@ -207,18 +210,19 @@ def collect(client, issues: list[dict], accounts: Accounts, since: datetime) -> 
                 "summary": one_line(fields.get("summary")),
                 "status": one_line((fields.get("status") or {}).get("name")),
                 "assignee": author_name(fields["assignee"]) if fields.get("assignee") else None,
-                "own_comments": own_count,
+                "own_comments": own_entries,
                 "entries": entries,
             }
         )
     return records
 
 
-def build_result(records: list[dict], accounts: Accounts, since: datetime) -> dict:
-    comments, open_questions = [], []
+def build_result(records: list[dict], accounts: Accounts, since: datetime, list_own: bool = False) -> dict:
+    comments, open_questions, own_comments = [], [], []
     machines = [e["author"] for r in records for e in r["entries"] if e["author_class"] == "bot"]
     for record in records:
         issue = {k: record[k] for k in ("key", "summary", "status", "assignee")}
+        own_comments += [issue | entry for entry in record["own_comments"]]
         for entry in record["entries"]:
             if entry["author_class"] != "human":
                 continue
@@ -235,6 +239,8 @@ def build_result(records: list[dict], accounts: Accounts, since: datetime) -> di
         "bots": sorted(set(machines)),
         "comments": comments,
         "open_questions": open_questions,
+        "own_comment_count": len(own_comments),
+        "own_comments": own_comments if list_own else None,
     }
 
 
@@ -265,7 +271,7 @@ def feedback_document(records: list[dict], base_url: str) -> dict:
                 "status": "fetched",
                 "title": record["summary"],
                 "state": record["status"],
-                "self_comments": record["own_comments"],
+                "self_comments": len(record["own_comments"]),
                 "findings": [
                     {
                         "source": "ticket-comment",
@@ -300,6 +306,33 @@ def indented(text: str) -> str:
     return "\n".join(f"    {line}" for line in printable(text).splitlines())
 
 
+def own_hint(result: dict, instead_of: str = "") -> str:
+    hidden = result["own_comment_count"]
+    return (
+        f"{count(hidden, 'comment')} under your own account not listed, "
+        f"--own-comments{instead_of} shows {'it' if hidden == 1 else 'them'}"
+    )
+
+
+def print_own_comments(entries: list[dict]) -> None:
+    print(f"\nComments under your own account: {len(entries)}")
+    for entry in entries:
+        body = one_line(entry["body"])
+        rest = len(body) - OWN_LIST_LENGTH
+        print(f"\n  {entry['key']} [{entry['status']}] {entry['created'][:16]} {one_line(entry['author_label'])}")
+        print(f"    {body[:OWN_LIST_LENGTH] or '(empty)'}")
+        if rest > 0:
+            print(f"    [{rest} more characters, --json has all]")
+        print(f"    {entry['url']}")
+
+
+def print_keys(result: dict) -> None:
+    for key in dict.fromkeys(entry["key"] for entry in result["comments"]):
+        print(key)
+    if result["own_comment_count"]:
+        warning(own_hint(result, " instead of --quiet"))
+
+
 def print_text(result: dict) -> None:
     key = None
     for entry in result["comments"]:
@@ -322,12 +355,16 @@ def print_text(result: dict) -> None:
         print(f"    {entry['url']}")
         for line in entry["questions"]:
             print(indented(line))
+    if result["own_comments"] is not None:
+        print_own_comments(result["own_comments"])
     bots = f" ({one_line(', '.join(result['bots']))})" if result["bots"] else ""
     print(
         f"\n{count(result['issues_read'], 'issue')} read, "
         f"{count(len(result['comments']), 'comment')} of other people, "
         f"{result['bot_comments']} of bots left out{bots}, since {result['since']}"
     )
+    if result["own_comments"] is None and result["own_comment_count"]:
+        print(own_hint(result))
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -349,6 +386,12 @@ def print_text(result: dict) -> None:
 )
 @click.option("--bot", "bots", multiple=True, metavar="NAME", help="Username or account ID of a machine. Repeatable")
 @click.option(
+    "--own-comments",
+    "list_own",
+    is_flag=True,
+    help="Also list the comments under your own account, for a shared account",
+)
+@click.option(
     "--write-feedback",
     type=click.Path(dir_okay=False, path_type=Path),
     metavar="FILE",
@@ -364,6 +407,7 @@ def cli(
     since: datetime,
     own: tuple[str, ...],
     bots: tuple[str, ...],
+    list_own: bool,
     write_feedback: Path | None,
     output_json: bool,
     quiet: bool,
@@ -375,7 +419,8 @@ def cli(
 
     Each comment comes with your own comment before it. A second list holds the
     questions after which no comment of yours follows. "You" is the account of
-    the token, plus every --self.
+    the token, plus every --self. When a person and an agent share that account,
+    add --own-comments: otherwise the feedback of that person is only counted.
 
     JQL: the query without ORDER BY. The script adds the date itself.
 
@@ -390,6 +435,10 @@ def cli(
 
       jira-feedback.py "key in (PROJ-1, PROJ-2)" --since 2026-12-01 --write-feedback feedback.json
     """
+    if quiet and list_own:
+        raise click.UsageError(
+            "--quiet prints the keys of issues with a comment of other people: leave out one of the two"
+        )
     client = LazyJiraClient(env_file=env_file, profile=profile)
     try:
         accounts = Accounts(client.myself(), own, bots)
@@ -405,12 +454,11 @@ def cli(
     for option, names in (("--self", own), ("--bot", bots)):
         for name in accounts.unseen(names):
             warning(f"{option} {name}: no comment of this account. Use the username, or the account ID on Cloud")
-    result = build_result(records, accounts, since)
+    result = build_result(records, accounts, since, list_own)
     if output_json:
         print(format_json(result))
     elif quiet:
-        for key in dict.fromkeys(entry["key"] for entry in result["comments"]):
-            print(key)
+        print_keys(result)
     else:
         print_text(result)
 

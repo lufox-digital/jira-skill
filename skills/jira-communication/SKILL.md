@@ -28,7 +28,7 @@ On Jira URL or issue key (PROJ-123), pick by **intent** — each is one call:
 | field-only lookup | `jira-issue.py get KEY --fields ...` |
 | change status | `jira-issue.py act KEY` → `jira-transition.py do` |
 | audit / sibling discovery / "am I reviewing my own work?" | `jira-qa-gather.py KEY` |
-| what others wrote on my tickets, questions I did not answer, feedback for a retrospective | `jira-feedback.py "JQL" --since DATE` |
+| what others wrote on my tickets, questions I did not answer, feedback for a retrospective | `jira-feedback.py "JQL" --since DATE`; add `--own-comments` when a person writes under the same account as you |
 
 Auth issues → `jira-setup.py`. A stderr notice `JIRA_URL points to jira.netresearch.de; using https://jira.lufox.de` means the config still names the old host: the scripts already use the new one; `jira-setup.py --fix-jira-url` (preview with `--dry-run`) rewrites `~/.env.jira` and `~/.jira/profiles.json` after a backup. **Anti-pattern:** `get` + `comment list` — use the matching verb.
 
