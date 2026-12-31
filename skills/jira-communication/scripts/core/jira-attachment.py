@@ -290,7 +290,8 @@ def download(ctx, attachment_url: str, output_file: str):
 
     ATTACHMENT_URL: Full URL or attachment ID/content path
 
-    OUTPUT_FILE: Output file path
+    OUTPUT_FILE: Output file path. It must stay inside the working directory, so
+    change into the target directory first.
 
     Examples:
 
