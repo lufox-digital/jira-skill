@@ -34,6 +34,7 @@ if _lib_path.exists():
 
 import click
 from lib.client import LazyJiraClient, _sanitize_error, fetch_comments_paginated
+from lib.comment_mark import has_mark
 from lib.output import comment_to_text, error, format_json, warning
 from lib.users import extract_mentions, is_cloud_client, person_label
 
@@ -98,16 +99,25 @@ def read_issues(client, jql: str, since: datetime) -> list[dict]:
     return list(found.values())
 
 
-def read_comments(client, issue: dict) -> list[dict]:
-    """Return every comment of the issue in the order of time, or raise."""
+def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
+    """Return every comment of the issue in the order of time, or raise.
+
+    ``with_marks`` reads the comment properties too, with one request per issue.
+    """
     block = (issue.get("fields") or {}).get("comment") or {}
     comments, total = block.get("comments") or [], block.get("total")
     # The search of Cloud returns a document tree. Its text has lost the mentions.
     tree = is_cloud_client(client) and total != 0
-    if tree or not isinstance(total, int) or len(comments) < total:
+    if with_marks:
+        comments, total = fetch_comments_paginated(client, issue["key"], expand="properties")
+    elif tree or not isinstance(total, int) or len(comments) < total:
         comments, total = fetch_comments_paginated(client, issue["key"])
     if total is None or len({c["id"] for c in comments}) < total:
         raise IncompleteError(f"{issue['key']}: read {len(comments)} of {total} comments.")
+    if with_marks and any("properties" not in c for c in comments):
+        raise IncompleteError(
+            f"{issue['key']}: this Jira returns no comment properties, so --shared-account cannot work."
+        )
     return sorted(comments, key=created_at)
 
 
@@ -171,34 +181,60 @@ class Accounts:
         return [line.strip() for line in text.splitlines() if "?" in _INLINE_RE.sub("", line)]
 
 
-def collect(client, issues: list[dict], accounts: Accounts, since: datetime) -> list[dict]:
-    """One record per issue: its comments of others since the date, and ours around them."""
+def comments_with_marks(client, issue: dict, accounts: Accounts, since: datetime, shared: bool) -> list[dict]:
+    """The comments of the issue, with the marks when they decide something."""
+    comments = read_comments(client, issue)
+    if shared and any(accounts.kind(c.get("author")) == "self" and created_at(c) >= since for c in comments):
+        return read_comments(client, issue, with_marks=True)
+    return comments
+
+
+def new_entry(comment: dict, author_class: str, own_before: dict | None, issue_url: str) -> dict:
+    author = comment.get("author")
+    return {
+        "author": author_name(author),
+        "author_label": person_label(author),
+        "author_class": "human" if author_class == "self" else author_class,
+        "own_account": author_class == "self",
+        "created": comment["created"],
+        "url": f"{issue_url}?focusedCommentId={comment['id']}#comment-{comment['id']}",
+        "body": comment_to_text(comment.get("body")),
+        "own_before": own_before,
+        "own_after": None,
+    }
+
+
+def read_entries(comments: list[dict], accounts: Accounts, since: datetime, shared: bool, issue_url: str) -> dict:
+    """The comments of others since the date, each with ours around it, and the number of ours."""
+    entries: list[dict] = []
+    own_before, own_count = None, 0
+    for comment in comments:
+        recent, kind = created_at(comment) >= since, accounts.kind(comment.get("author"))
+        ours = kind == "self"
+        by_person = ours and shared and recent and not has_mark(comment)
+        before = own_before
+        if ours:
+            own_before = {"created": comment["created"], "body": comment_to_text(comment.get("body"))}
+            own_count += recent
+            # A person can answer other people, but not the own question to the agent.
+            answered = [e for e in entries if not (by_person and e["own_account"])]
+            for entry in answered:
+                entry["own_after"] = own_before
+        if recent and (by_person or not ours):
+            entries.append(new_entry(comment, kind, before, issue_url))
+    return {"own_comments": own_count, "entries": entries}
+
+
+def collect(client, issues: list[dict], accounts: Accounts, since: datetime, shared: bool = False) -> list[dict]:
+    """One record per issue: its comments of others since the date, and ours around them.
+
+    With ``shared``, a comment of our account without the mark of jira-comment.py
+    counts as one of a person.
+    """
     records = []
     for issue in issues:
-        comments = read_comments(client, issue)
         url = f"{client.url.rstrip('/')}/browse/{issue['key']}"
-        entries, own_before, own_count = [], None, 0
-        for comment in comments:
-            author, body = comment.get("author"), comment_to_text(comment.get("body"))
-            recent = created_at(comment) >= since
-            if accounts.kind(author) == "self":
-                own_before = {"created": comment["created"], "body": body}
-                own_count += recent
-                for entry in entries:
-                    entry["own_after"] = own_before
-            elif recent:
-                entries.append(
-                    {
-                        "author": author_name(author),
-                        "author_label": person_label(author),
-                        "author_class": accounts.kind(author),
-                        "created": comment["created"],
-                        "url": f"{url}?focusedCommentId={comment['id']}#comment-{comment['id']}",
-                        "body": body,
-                        "own_before": own_before,
-                        "own_after": None,
-                    }
-                )
+        comments = comments_with_marks(client, issue, accounts, since, shared)
         fields = issue.get("fields") or {}
         records.append(
             {
@@ -207,8 +243,7 @@ def collect(client, issues: list[dict], accounts: Accounts, since: datetime) -> 
                 "summary": one_line(fields.get("summary")),
                 "status": one_line((fields.get("status") or {}).get("name")),
                 "assignee": author_name(fields["assignee"]) if fields.get("assignee") else None,
-                "own_comments": own_count,
-                "entries": entries,
+                **read_entries(comments, accounts, since, shared, url),
             }
         )
     return records
@@ -226,7 +261,9 @@ def build_result(records: list[dict], accounts: Accounts, since: datetime) -> di
             asked = [] if entry["own_after"] else accounts.questions(entry["body"])
             if asked:
                 open_questions.append(
-                    issue | {k: entry[k] for k in ("author", "author_label", "created", "url")} | {"questions": asked}
+                    issue
+                    | {k: entry[k] for k in ("author", "author_label", "own_account", "created", "url")}
+                    | {"questions": asked}
                 )
     return {
         "since": since.isoformat(),
@@ -269,7 +306,7 @@ def feedback_document(records: list[dict], base_url: str) -> dict:
                 "findings": [
                     {
                         "source": "ticket-comment",
-                        "author": one_line(entry["author"]),
+                        "author": one_line(entry["author"]) + shared_note(entry),
                         "author_class": entry["author_class"],
                         "created_at": datetime.fromisoformat(entry["created"]).isoformat(),
                         "body": printable(entry["body"]),
@@ -300,13 +337,17 @@ def indented(text: str) -> str:
     return "\n".join(f"    {line}" for line in printable(text).splitlines())
 
 
+def shared_note(entry: dict) -> str:
+    return " (your account, not written by jira-comment.py)" if entry["own_account"] else ""
+
+
 def print_text(result: dict) -> None:
     key = None
     for entry in result["comments"]:
         if entry["key"] != key:
             key = entry["key"]
             print(f"\n{key}: {entry['summary']} [{entry['status']}]")
-        print(f"\n  {entry['created'][:16]} {one_line(entry['author_label'])} {entry['url']}")
+        print(f"\n  {entry['created'][:16]} {one_line(entry['author_label'])}{shared_note(entry)} {entry['url']}")
         print(indented(entry["body"]))
         own = entry["own_before"]
         if own:
@@ -318,7 +359,8 @@ def print_text(result: dict) -> None:
     questions = result["open_questions"]
     print(f"\nQuestions without a later comment of ours: {len(questions)}")
     for entry in questions:
-        print(f"\n  {entry['key']} [{entry['status']}] {entry['created'][:16]} {one_line(entry['author_label'])}")
+        who = one_line(entry["author_label"]) + shared_note(entry)
+        print(f"\n  {entry['key']} [{entry['status']}] {entry['created'][:16]} {who}")
         print(f"    {entry['url']}")
         for line in entry["questions"]:
             print(indented(line))
@@ -349,6 +391,12 @@ def print_text(result: dict) -> None:
 )
 @click.option("--bot", "bots", multiple=True, metavar="NAME", help="Username or account ID of a machine. Repeatable")
 @click.option(
+    "--shared-account",
+    "shared",
+    is_flag=True,
+    help="Also list comments of your account that jira-comment.py did not write, when a person uses it too",
+)
+@click.option(
     "--write-feedback",
     type=click.Path(dir_okay=False, path_type=Path),
     metavar="FILE",
@@ -364,6 +412,7 @@ def cli(
     since: datetime,
     own: tuple[str, ...],
     bots: tuple[str, ...],
+    shared: bool,
     write_feedback: Path | None,
     output_json: bool,
     quiet: bool,
@@ -376,6 +425,9 @@ def cli(
     Each comment comes with your own comment before it. A second list holds the
     questions after which no comment of yours follows. "You" is the account of
     the token, plus every --self.
+
+    When a person and an agent use this account, add --shared-account. It lists
+    the comments without the mark that jira-comment.py sets since version 5.8.0.
 
     JQL: the query without ORDER BY. The script adds the date itself.
 
@@ -393,7 +445,7 @@ def cli(
     client = LazyJiraClient(env_file=env_file, profile=profile)
     try:
         accounts = Accounts(client.myself(), own, bots)
-        records = collect(client, read_issues(client, jql, since), accounts, since)
+        records = collect(client, read_issues(client, jql, since), accounts, since, shared)
         if write_feedback:
             write_document(write_feedback, feedback_document(records, client.url))
     except Exception as exc:
