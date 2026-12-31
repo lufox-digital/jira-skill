@@ -121,6 +121,15 @@ class TestExtractIssueKeysDenylist:
         )
         assert extract_issue_keys(text) == []
 
+    @pytest.mark.parametrize("token", ["WEB-0", "WEB-000"])
+    def test_ticket_number_zero_not_detected(self, token):
+        url = f"https://jira.example.com/browse/{token}"
+        assert extract_issue_keys(f"{token}: tidy up, see {url}") == []
+
+    @pytest.mark.parametrize("token", ["WEB-10", "WEB-01"])
+    def test_number_holding_a_zero_still_detected(self, token):
+        assert extract_issue_keys(token) == [token]
+
     def test_placeholder_filtered_from_url_too(self):
         """The PROJ-123 placeholder is filtered even inside a Jira /browse/ URL."""
         assert extract_issue_keys("https://jira.example.com/browse/PROJ-123") == []

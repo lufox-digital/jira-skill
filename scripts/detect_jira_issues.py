@@ -120,15 +120,16 @@ def _normalize_netloc(url: str) -> str:
 def _is_jira_key(key: str) -> bool:
     """Return False for PREFIX-123 shapes that are never real Jira issue keys.
 
-    Filters out literal doc placeholders (PROJ-123) and non-Jira identifier
-    classes such as security IDs (CVE-2024-1234, CWE-918) and encodings or
+    Filters out number zero, which Jira never assigns and teams use for
+    commits without a ticket, literal doc placeholders (PROJ-123) and non-Jira
+    identifier classes such as security IDs (CVE-2024-1234, CWE-918) and encodings or
     standards (UTF-8, SHA-256, ISO-8601, RFC-2119). Real project keys such as
     NRS-4477 are kept.
     """
     if key in PLACEHOLDER_KEYS:
         return False
-    prefix = key.rsplit("-", 1)[0]
-    return prefix not in NON_JIRA_KEY_PREFIXES
+    prefix, number = key.rsplit("-", 1)
+    return int(number) != 0 and prefix not in NON_JIRA_KEY_PREFIXES
 
 
 def extract_issue_keys(text: str) -> list[str]:
