@@ -326,6 +326,14 @@ def own_hint(result: dict, instead_of: str = "") -> str:
     )
 
 
+def own_left_out(result: dict) -> str:
+    """The last line of the text: how many comments of our account it does not list."""
+    if result["own_comments"] is None:
+        return own_hint(result) if result["own_comment_count"] else ""
+    marked = result["marked_comment_count"]
+    return f"{count(marked, 'comment')} with the mark of jira-comment.py not listed" if marked else ""
+
+
 def print_own_comments(entries: list[dict]) -> None:
     print(f"\nComments under your own account without the mark of jira-comment.py: {len(entries)}")
     for entry in entries:
@@ -375,10 +383,8 @@ def print_text(result: dict) -> None:
         f"{count(len(result['comments']), 'comment')} of other people, "
         f"{result['bot_comments']} of bots left out{bots}, since {result['since']}"
     )
-    if result["own_comments"] is None and result["own_comment_count"]:
-        print(own_hint(result))
-    if result["marked_comment_count"]:
-        print(f"{count(result['marked_comment_count'], 'comment')} with the mark of jira-comment.py not listed")
+    if left_out := own_left_out(result):
+        print(left_out)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
