@@ -435,7 +435,8 @@ def cli(
     questions after which no comment of yours follows. "You" is the account of
     the token, plus every --self. When a person and an agent share that account,
     add --own-comments: otherwise the feedback of that person is only counted.
-    It leaves out the comments that jira-comment.py marked as its own.
+    It leaves out the comments that jira-comment.py marked as its own. A listed
+    comment can still be the work of an agent, see references/feedback.md.
 
     JQL: the query without ORDER BY. The script adds the date itself.
 

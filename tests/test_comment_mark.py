@@ -51,7 +51,7 @@ def test_a_failed_mark_is_a_warning_because_the_comment_is_posted():
     result, _ = add("--quiet", put=RuntimeError("no permission"))
     assert result.exit_code == 0
     assert result.stdout.strip() == "10001"
-    assert "it has no mark" in result.stderr
+    assert "do not post it again" in result.stderr
 
 
 def test_a_dry_run_marks_nothing():
@@ -150,6 +150,14 @@ def test_a_ticket_without_a_new_comment_of_the_account_costs_no_request():
     result, client = feedback(comment(1, ME, "11-30", PERSON), comment(2, ANNA, "12-30", "Thanks"))
     assert as_json(result)["own_comments"] == []
     client.get.assert_not_called()
+
+
+def test_one_comment_without_properties_ends_the_run():
+    comments = [comment(1, ME, "12-29", "Finished", MARK), comment(2, ME, "12-30", PERSON)]
+    del comments[0]["properties"]
+    result, _ = feedback(*comments)
+    assert result.exit_code == 1
+    assert result.stdout == ""
 
 
 def test_a_jira_without_comment_properties_ends_the_run():

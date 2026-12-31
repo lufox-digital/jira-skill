@@ -4,8 +4,8 @@
 
 A person and an agent often use the same Jira account. The author field is then
 the same for both, so a comment of the person looks like one of the agent. The
-mark is a comment property: Jira shows it to nobody, and setting it changes
-neither the comment nor the date of the issue.
+mark is a comment property: the web page of Jira does not show it, only the REST
+API returns it. Setting it changes neither the comment nor the date of the issue.
 """
 
 MARK_KEY = "jira-skill"

@@ -117,7 +117,10 @@ def _mark(client, result: dict) -> None:
     try:
         set_mark(client, result["id"])
     except Exception as e:
-        warning(f"The comment is posted, but it has no mark of this script: {_sanitize_error(str(e))}")
+        warning(
+            "The comment is posted, do not post it again. Only its mark for jira-feedback.py could not be set, "
+            f"for example because the account must not edit its own comments: {_sanitize_error(str(e))}"
+        )
 
 
 def _print_dry_run(ctx, headline: str, intro: str, record: dict) -> None:
