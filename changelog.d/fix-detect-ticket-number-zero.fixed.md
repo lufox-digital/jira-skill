@@ -1,0 +1,1 @@
+- The prompt hook no longer reports a key with ticket number zero, which Jira never assigns.
