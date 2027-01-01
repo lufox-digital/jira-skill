@@ -53,7 +53,8 @@ _BOT_RE = re.compile(r"(?:^|[-_.\s])bot(?:$|[-_.\s\d])", re.IGNORECASE)
 # Text that somebody quotes or pastes asks nothing itself.
 _BLOCK_RE = re.compile(r"\{(code|noformat|quote)(?::[^}\n]*)?\}.*?\{\1\}|^bq\. .*?$", re.DOTALL | re.MULTILINE)
 # A question mark in an address or in code is none, but the one after an address is.
-_INLINE_RE = re.compile(r"https?://(?:[^\s|\]?]|\?(?=[\w%&]))+|\{\{.*?\}\}")
+# The address can hold the mask of a credential, which has spaces.
+_INLINE_RE = re.compile(r"https?://(?:\[masked: [\w ]+\]|[^\s|\]?]|\?(?=[\w%&]))+|\{\{.*?\}\}")
 
 
 class IncompleteError(Exception):

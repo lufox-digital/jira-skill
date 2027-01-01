@@ -193,6 +193,20 @@ def test_only_the_value_is_masked():
     assert mask_credentials(f"a\x07b pass\x07word: {WORD} c\x07d") == "a\x07b pass\x07word: [masked: password] c\x07d"
 
 
+@pytest.mark.parametrize(
+    "kind", ["GitHub token", "GitLab token", "Slack token", "AWS access key", "Vault token", "JSON web token"]
+)
+def test_a_token_of_a_known_format_is_masked_to_its_end(kind):
+    assert mask_credentials(f"See {REFUSED[kind]} here") == f"See [masked: {kind}] here"
+
+
+@pytest.mark.parametrize("text", ["token: {}", "|token|{}|", "The token is {}", 'token: "{}"'])
+def test_a_very_long_value_is_masked_to_its_end(text):
+    masked = mask_credentials(text.format(LONG * 30) + " and more")
+    assert LONG[:8] not in masked
+    assert masked.endswith(" and more")
+
+
 def test_a_question_mark_at_the_end_of_the_sentence_stays():
     assert mask_credentials(f"Is it Passwort: {WORD}?\nYes?") == "Is it Passwort: [masked: password]?\nYes?"
     assert mask_credentials(f"password={WORD[:5]}?{WORD[5:]} is set") == "password=[masked: password] is set"
@@ -379,6 +393,16 @@ def test_a_question_that_ends_with_a_credential_stays_a_question(value):
     result = json.loads(feedback("--json", bodies=[("anna", f"Is this the right token: {value}?")]).output)
     (asked,) = [q["questions"] for q in result["open_questions"] if q["author"] == "anna"]
     assert asked == ["Is this the right token: [masked: token]?"]
+
+
+@pytest.mark.parametrize(
+    "address",
+    [f"https://deploy:{WORD}@example.org/repo.git?ref=main", f"https://example.org/hook?token={WORD}&ref=main"],
+)
+def test_an_address_with_a_credential_is_no_question(address):
+    result = json.loads(feedback("--json", bodies=[("anna", f"The hook is {address}")]).output)
+    assert [q["author"] for q in result["open_questions"]] == ["bob"]
+    assert "[masked: " in result["comments"][-1]["body"]
 
 
 def test_lines_that_the_feedback_joins_show_no_credential(tmp_path):

@@ -144,6 +144,17 @@ def _strip_closing(value: str) -> str:
         value = shorter
 
 
+def _end_of(text: str, found: re.Match[str], value: str) -> int:
+    """Return the end of the value in the text.
+
+    The pattern reads only the first part of a very long value. It goes on to the next space or "|".
+    """
+    end = found.start("value") + len(value)
+    if len(found["value"]) == _MAX_VALUE and value == _strip_closing(found["value"]):
+        end += len(re.split(r"[\s|]", text[end:], maxsplit=1)[0])
+    return end
+
+
 def _secret_in(text: str, found: re.Match[str]) -> str:
     """Return the part of the match that looks like a credential, or an empty text.
 
@@ -183,7 +194,7 @@ def _labelled(text: str) -> Iterator[tuple[int, int, str]]:
         # After more words, only ": " or a cell without them leads to the value.
         separated = text[start - 1] not in ":=|" and not found["cell"] if found["gap"] else row or not found["cell"]
         if separated and (value := _secret_in(text, found)):
-            position = start + len(value)
+            position = _end_of(text, found, value)
             yield start, position, _kind(found["label"])
         else:
             # The rejected text can hold a label itself, as in "Token: see token=…".
@@ -193,8 +204,7 @@ def _labelled(text: str) -> Iterator[tuple[int, int, str]]:
 def _after_verb(text: str) -> Iterator[tuple[int, int, str]]:
     for found in _VERB_RE.finditer(text):
         if value := _secret_in(text, found):
-            start = found.start("value")
-            yield start, start + len(value), _kind(found["label"])
+            yield found.start("value"), _end_of(text, found, value), _kind(found["label"])
 
 
 def _private_keys(text: str) -> Iterator[tuple[int, int, str]]:
