@@ -64,7 +64,7 @@ _LABEL_RE = re.compile(
     _LABEL
     # "Password (new)", "Passwort für admin", "Passwort wie früher"
     + r"(?P<gap>[ \t]\([^()\n]{1,30}\)|(?:[ \t][\w@.-]{1,40}){1,4})?"
-    + r"[ \t]*(?:=>|:=|(?P<cell>\|{1,2})|[:=])"
+    + r"[ \t]*(?:=>|:=|(?P<cell>(?::[*_]?[ \t]*)?\|{1,2})|[:=])"
     + rf"{_QUOTE}(?:(?:\r?\n[ \t]*){{1,3}}(?:{_BLOCK}[ \t]*\r?\n[ \t]*)?{_QUOTE})?"
     + _VALUE,
     re.IGNORECASE,

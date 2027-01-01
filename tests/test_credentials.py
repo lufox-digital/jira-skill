@@ -29,6 +29,10 @@ REFUSED = {
     "value on the next line": f"Password:\n{WORD}",
     "table row": f"|Passwort|{WORD}|",
     "table row with a heading cell": f"||Password||{WORD}||",
+    "table row with a colon in the label cell": f"|Passwort:|{WORD}|",
+    "table row with a colon in the heading cell": f"||Password: || {WORD} ||",
+    "table row with a bold label and a colon": f"|*Passwort:*|{WORD}|",
+    "table row with a colon after a bold label": f"|*Passwort*:|{WORD}|",
     "sentence with a value of many signs": "Mit demselben Passwort wie früher: " + "Uvw(47" + "&3k*m5!8rrT",
     "label with an owner": f"Passwort für admin: {WORD}",
     "label with a note": f"Password (new): {WORD}",
@@ -125,6 +129,8 @@ ACCEPTED = {
     "digest in a formula": "sharedSecret = SHA256(ephemeralKey1 || nonce)",
     "Symfony parameter": "secret: '%env(S3_SECRET)%'",
     "sentence in a table": "|The token for that comparison|sha256-v2x-prefix|",
+    "description in a table with a colon": "|Token:|sha256-hashed value of PROJ-123|",
+    "alternatives with a colon outside of a table": f"rg 'password:|token:|{WORD}'",
     "directory of a shell": "docker run -v $PWD:/app/src:ro example",
     "link after the label": "Token: [https://example.org/settings/tokens2]",
     "sentence with a date": "The password reset for all users: 2026-12-31T10:00, see PROJ-123",
@@ -195,7 +201,18 @@ def test_the_finding_names_line_and_kind_but_not_the_value():
 
 @pytest.mark.parametrize(
     "part",
-    ["password", "password (", "token=", "a", "aB1-", "|token|", "Token: {{", "://a:", "-----BEGIN PRIVATE KEY-----"],
+    [
+        "password",
+        "password (",
+        "token=",
+        "a",
+        "aB1-",
+        "|token|",
+        "|token:|",
+        "Token: {{",
+        "://a:",
+        "-----BEGIN PRIVATE KEY-----",
+    ],
 )
 def test_a_long_text_is_read_in_a_short_time(part):
     start = time.monotonic()
