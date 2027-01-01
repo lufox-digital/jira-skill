@@ -67,6 +67,29 @@ Before posting, check who will be able to read it. Measured on Jira Server 9.12.
 
 Say so explicitly if you pick a different role or group than the one you were asked for.
 
+## Credentials in a comment
+
+`add` and `edit` refuse a text with a value that looks like a credential, also with `--dry-run`. They exit 1 and name the line and the kind, never the value. Everybody who can see the issue can read an unrestricted comment, and Jira can send comments by mail. The check also applies with `--visibility`. Store the value in the password manager and name the place in the comment. When the value is no credential, `--force` posts the text and prints the finding as a warning. This check stops the command before the markup lint runs, and `--force` switches off the refusals of this check, of the lint and of the render check. So run the command with `--force --dry-run` first: it prints the findings of this check and of the lint, and posts nothing. Correct the markup, then post with `--force`. The dry run does not ask the renderer: when the real post prints `rendering: Jira strikes through …`, the comment is posted with that defect, so correct it with `edit --force`. With `--force`, the warnings, `--dry-run` and `--json` can print the value.
+
+A value looks like a credential for one of these reasons:
+
+| Reason | Refused | Posted |
+|---|---|---|
+| Format of a known token | GitHub, GitLab, Slack, AWS, Vault, npm and Google keys, JSON web tokens, private keys | commits, digests and UUIDs without a label |
+| Place | after `Bearer` (at least 20 characters with a digit), after `Authorization: Basic` (at least 8 characters with a digit), between user name and host in an address (same rule for the value as in the row Label) | `Bearer $TOKEN`, `postgres://user:password@db` |
+| Label (password, Passwort, Kennwort, PW, PASS, secret, token, API key and similar) and a value of at least 8 characters with letters and a digit, or with letters and one of the signs `! # $ % § ~ ^ *` that is not the first or last character | `Passwort: …`, `api_key=…`, a table row whose label cell ends with the label or a colon after it, "Passwort wie bisher: …" | `Token: PROJ-123`, `Secret: kv/data/app1/db`, `password: ${DB_PASSWORD}`, `$token = hash(…)`, dates, placeholders such as `changeme` |
+
+The check is a safety net for a mistake, no guarantee: no finding does not mean that the text is safe. Among others, it misses:
+
+- a value that no label names ("I created a new one: …"), and a label without `:`, `=`, "ist", "is" or "lautet" before the value (`--password …`);
+- more than four words between label and colon, a table row with more words after the label in its cell (`|Passwort für admin|…|`), or a table whose label stands in the heading row above the value;
+- a password of digits only, or of words and short numbers with a sign such as `-`, `.`, `_`, `:` or `,` between them (`Sommer-Regen-12`);
+- a password without a digit whose only sign is another one, such as `@`, `?`, `+` or `&`, and a word that holds pass, secret, token or key and ends in a short number (`Monkey123`);
+- the rest of a password after a space or a `|`;
+- a key of 40 or 64 hexadecimal digits after more words than the label ("API key for the server: …"), because it can be a commit or a digest.
+
+It covers comments only, not descriptions, worklog comments or transition comments.
+
 ## Edit an existing comment
 
 ```bash

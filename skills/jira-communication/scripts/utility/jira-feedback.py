@@ -35,6 +35,7 @@ if _lib_path.exists():
 import click
 from lib.client import LazyJiraClient, _sanitize_error, fetch_comments_paginated
 from lib.comment_mark import has_mark
+from lib.credentials import mask_credentials
 from lib.output import comment_to_text, error, format_json, warning
 from lib.users import extract_mentions, is_cloud_client, person_label
 
@@ -52,7 +53,8 @@ _BOT_RE = re.compile(r"(?:^|[-_.\s])bot(?:$|[-_.\s\d])", re.IGNORECASE)
 # Text that somebody quotes or pastes asks nothing itself.
 _BLOCK_RE = re.compile(r"\{(code|noformat|quote)(?::[^}\n]*)?\}.*?\{\1\}|^bq\. .*?$", re.DOTALL | re.MULTILINE)
 # A question mark in an address or in code is none, but the one after an address is.
-_INLINE_RE = re.compile(r"https?://(?:[^\s|\]?]|\?(?=[\w%&]))+|\{\{.*?\}\}")
+# The address can hold the mask of a credential, which has spaces.
+_INLINE_RE = re.compile(r"https?://(?:\[masked: [\w ]+\]|[^\s|\]?]|\?(?=[\w%&]))+|\{\{.*?\}\}")
 
 
 class IncompleteError(Exception):
@@ -104,6 +106,8 @@ def read_issues(client, jql: str, since: datetime) -> list[dict]:
 def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
     """Return every comment of the issue in the order of time, or raise.
 
+    The body is the text that is printed later, and a value that looks like a
+    credential is masked in it: the output goes into transcripts and files.
     ``with_marks`` reads the comment properties too, with an extra request for the issue.
     """
     block = (issue.get("fields") or {}).get("comment") or {}
@@ -118,6 +122,7 @@ def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
         raise IncompleteError(f"{issue['key']}: read {len(comments)} of {total} comments.")
     if with_marks and any("properties" not in c for c in comments):
         raise IncompleteError(f"{issue['key']}: this Jira returns no comment properties, --own-comments needs them.")
+    comments = [c | {"body": masked(comment_to_text(c.get("body")))} for c in comments]
     return sorted(comments, key=created_at)
 
 
@@ -268,8 +273,17 @@ def printable(text: str | None) -> str:
     return "".join(c for c in text if c in "\n\t" or not (ord(c) < 32 or 0x7F <= ord(c) < 0xA0))
 
 
+def masked(text: str | None) -> str:
+    """Drop the control characters, and mask before and after it.
+
+    Such a character can separate a token from the word before it, or stand in a label.
+    """
+    return mask_credentials(printable(mask_credentials(text or "")))
+
+
 def one_line(text: str | None) -> str:
-    return " ".join(printable(text).split())
+    """Join the lines, and mask again: a label and its value can come together here."""
+    return mask_credentials(" ".join(masked(text).split()))
 
 
 def feedback_document(records: list[dict], base_url: str) -> dict:

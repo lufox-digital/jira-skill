@@ -53,7 +53,10 @@ _UNSET = _Unset()
 
 # What the three gates are called on the command line. Kept here so a caller
 # adding them does not invent a fourth spelling.
-FORCE_HELP = "Post despite wiki-markup lint findings or a struck-through render preview"
+FORCE_HELP = (
+    "Post despite wiki-markup lint findings or a struck-through render preview; "
+    "in jira-comment.py also despite a value that looks like a credential"
+)
 NO_AUTO_ESCAPE_HELP = "Do not escape dashes Jira would render as strikethrough; add --force to actually post the span"
 NO_PREFLIGHT_HELP = "Skip the render-preview check against the Jira instance before posting"
 

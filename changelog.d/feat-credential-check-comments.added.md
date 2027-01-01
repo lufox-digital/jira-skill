@@ -1,0 +1,2 @@
+- `jira-comment.py add` and `edit` refuse a comment with a value that looks like a credential, and name its line and kind. `--force` posts it. `references/comments.md` lists what counts.
+- `jira-feedback.py` masks values that look like a credential in its text, in `--json` and in the file of `--write-feedback`.
