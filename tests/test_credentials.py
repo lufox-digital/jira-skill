@@ -246,6 +246,16 @@ def test_a_comment_without_a_credential_is_posted(command):
     assert "credential" not in result.stderr
 
 
+@pytest.mark.parametrize(("options", "marks"), [((), 0), (("--force",), 1)])
+def test_only_a_posted_comment_gets_the_mark(options, marks):
+    client = make_mock_client()
+    client.issue_add_comment.return_value = {"id": "10001"}
+    argv = ["add", "PROJ-1", f"Passwort: {WORD}", "--no-verify-mentions", *options]
+    run_cli(load_script("jira-comment", "workflow"), argv, client)
+    assert client.issue_add_comment.call_count == marks
+    assert client.put.call_count == marks
+
+
 def test_a_credential_from_stdin_is_refused(monkeypatch):
     module, client = load_script("jira-comment", "workflow"), make_mock_client()
     monkeypatch.setattr(module, "LazyJiraClient", lambda **_: client)
@@ -282,6 +292,9 @@ def feedback(*options, bodies=()):
     }
     client = make_mock_client(cloud=False)
     client.jql = lambda *_, **__: {"issues": [{"key": "PROJ-1", "fields": fields}], "total": 1}
+    # The second read of --own-comments: the newer comment of "me" has the mark of jira-comment.py.
+    marked = [c | {"properties": [{"key": "jira-skill"}] if c["id"] == "3" else []} for c in comments]
+    client.get = lambda _path, params: {"comments": marked[params["startAt"] :], "total": len(marked)}
     client.myself = lambda: {"name": "me", "key": "me", "displayName": "Me Myself"}
     argv = ["project = PROJ", "--since", "2026-12-01", *options]
     result, _ = run_cli(load_script("jira-feedback", "utility"), argv, client)
@@ -297,6 +310,21 @@ def test_the_feedback_shows_no_credential(option):
     assert "Is Passwort: [masked: password] still valid?" in output
     assert WORD not in output
     assert SIGNS not in output
+
+
+@pytest.mark.parametrize("option", [(), ("--json",)])
+def test_the_list_of_our_own_comments_shows_no_credential(option):
+    output = feedback("--own-comments", *option).output
+    assert "Now it is Passwort: [masked: password]" in output
+    assert "Old one: token=[masked: token]" in output
+    assert WORD not in output
+    assert SIGNS not in output
+
+
+def test_masking_keeps_the_mark():
+    result = json.loads(feedback("--own-comments", "--json").output)
+    assert [c["body"] for c in result["own_comments"]] == ["Old one: token=[masked: token]"]
+    assert (result["own_comment_count"], result["marked_comment_count"]) == (2, 1)
 
 
 @pytest.mark.parametrize("option", [(), ("--json",)])
