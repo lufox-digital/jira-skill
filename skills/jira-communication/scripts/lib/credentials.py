@@ -82,7 +82,8 @@ _PLACEHOLDER_RE = re.compile(
     re.IGNORECASE,
 )
 # Part of a readable name: "session2", "getSecret", "RS256", "argon2id", "90", "15min".
-_PART = r"(?:[A-Za-zäöüß][a-zäöüß]*(?:[A-Z][a-zäöüß]+)*(?:\d{1,3}[a-z]{0,2})?|[A-Z]+\d{0,3}|\d{1,3}[a-z]{0,4})"
+# No text fits two of the alternatives: a repeated part would take exponential time then.
+_PART = r"(?:[A-Za-zäöüß][a-zäöüß]*(?:[A-Z][a-zäöüß]+)*(?:\d{1,3}[a-z]{0,2})?|[A-Z]{2,}\d{0,3}|\d{1,3}[a-z]{0,4})"
 _NAME_RE = re.compile(rf"[~./$]{{0,3}}{_PART}(?:(?:[-_./\\,:=+]|::|->|\?\.){_PART})*/?")
 # "hash(", "bin2hex(random_bytes(", "(string)(", "os.environ[", and parts of a regular expression.
 _CODE_RE = re.compile(

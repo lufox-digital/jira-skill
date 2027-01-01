@@ -220,6 +220,14 @@ def test_a_long_text_is_read_in_a_short_time(part):
     assert time.monotonic() - start < 5
 
 
+@pytest.mark.parametrize("part", ["A1-", "A-", "Ab1-", "a1-", "1a-", "AB1-", "AbCd/"])
+@pytest.mark.parametrize("end", ["A1", "%", "#", "/"])
+def test_a_value_of_many_parts_is_read_in_a_short_time(part, end):
+    start = time.monotonic()
+    find_credentials("token: " + part * (180 // len(part)) + end)
+    assert time.monotonic() - start < 1
+
+
 # ── jira-comment.py add and edit ─────────────────────────────────────────────
 
 WRITES = {"add": ["add", "PROJ-1"], "edit": ["edit", "PROJ-1", "12345"]}
