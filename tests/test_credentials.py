@@ -193,6 +193,11 @@ def test_only_the_value_is_masked():
     assert mask_credentials(f"a\x07b pass\x07word: {WORD} c\x07d") == "a\x07b pass\x07word: [masked: password] c\x07d"
 
 
+def test_a_question_mark_at_the_end_of_the_sentence_stays():
+    assert mask_credentials(f"Is it Passwort: {WORD}?\nYes?") == "Is it Passwort: [masked: password]?\nYes?"
+    assert mask_credentials(f"password={WORD[:5]}?{WORD[5:]} is set") == "password=[masked: password] is set"
+
+
 def test_the_finding_names_line_and_kind_but_not_the_value():
     (found,) = find_credentials(f"First line\nPasswort: {WORD}")
     assert (found.line, found.kind) == (2, "password")
@@ -302,7 +307,7 @@ def comment(number, author, body):
     }
 
 
-def feedback(*options, bodies=()):
+def feedback(*options, bodies=(), summary=f"Login with Passwort: {WORD}"):
     comments = [
         comment(1, "me", f"Old one: token={WORD}"),
         comment(2, "anna", f"Now it is Passwort: {WORD}"),
@@ -311,7 +316,7 @@ def feedback(*options, bodies=()):
         *(comment(5 + number, author, body) for number, (author, body) in enumerate(bodies)),
     ]
     fields = {
-        "summary": f"Login with Passwort: {WORD}",
+        "summary": summary,
         "status": {"name": "Open"},
         "comment": {"comments": comments, "total": len(comments)},
     }
@@ -359,6 +364,21 @@ def test_a_control_character_hides_no_label(option):
     assert "Now password: [masked: password]" in output
     assert WORD not in output
     assert SIGNS not in output
+
+
+@pytest.mark.parametrize("option", [(), ("--json",)])
+def test_a_control_character_before_a_token_hides_nothing(option):
+    token = "gh" + f"p_{LONG[:36]}"
+    output = feedback(*option, bodies=[("anna", f"prefix\x07{token}")], summary=f"Title prefix\x07{token}").output
+    assert "prefix[masked: GitHub token]" in output
+    assert LONG[:20] not in output
+
+
+@pytest.mark.parametrize("value", [WORD, SIGNS])
+def test_a_question_that_ends_with_a_credential_stays_a_question(value):
+    result = json.loads(feedback("--json", bodies=[("anna", f"Is this the right token: {value}?")]).output)
+    (asked,) = [q["questions"] for q in result["open_questions"] if q["author"] == "anna"]
+    assert asked == ["Is this the right token: [masked: token]?"]
 
 
 def test_lines_that_the_feedback_joins_show_no_credential(tmp_path):

@@ -121,7 +121,7 @@ def read_comments(client, issue: dict, with_marks: bool = False) -> list[dict]:
         raise IncompleteError(f"{issue['key']}: read {len(comments)} of {total} comments.")
     if with_marks and any("properties" not in c for c in comments):
         raise IncompleteError(f"{issue['key']}: this Jira returns no comment properties, --own-comments needs them.")
-    comments = [c | {"body": mask_credentials(printable(comment_to_text(c.get("body"))))} for c in comments]
+    comments = [c | {"body": masked(comment_to_text(c.get("body")))} for c in comments]
     return sorted(comments, key=created_at)
 
 
@@ -272,9 +272,17 @@ def printable(text: str | None) -> str:
     return "".join(c for c in text if c in "\n\t" or not (ord(c) < 32 or 0x7F <= ord(c) < 0xA0))
 
 
+def masked(text: str | None) -> str:
+    """Drop the control characters, and mask before and after it.
+
+    Such a character can separate a token from the word before it, or stand in a label.
+    """
+    return mask_credentials(printable(mask_credentials(text or "")))
+
+
 def one_line(text: str | None) -> str:
     """Join the lines, and mask again: a label and its value can come together here."""
-    return mask_credentials(" ".join(printable(text).split()))
+    return mask_credentials(" ".join(masked(text).split()))
 
 
 def feedback_document(records: list[dict], base_url: str) -> dict:

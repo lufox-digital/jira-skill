@@ -247,9 +247,13 @@ def find_credentials(text: str) -> list[Finding]:
 
 
 def mask_credentials(text: str) -> str:
-    """Return the text with "[masked: <kind>]" in the place of each such value."""
+    """Return the text with "[masked: <kind>]" in the place of each such value.
+
+    A question mark at its end stays: it mostly ends the sentence, and a question
+    without it is no question any more.
+    """
     parts, position = [], 0
     for finding in find_credentials(text):
         parts += [text[position : finding.start], f"[masked: {finding.kind}]"]
-        position = finding.end
+        position = finding.end - (text[finding.end - 1] == "?")
     return "".join([*parts, text[position:]])
